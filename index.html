@@ -622,6 +622,16 @@ footer { border-top: 1px solid var(--line); padding-block: 36px; font-size: 15px
 #forslag { scroll-margin-top: 100px; }
 
 /* Reviews */
+.hero-rating {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 6px 14px 6px 10px; width: fit-content; justify-self: start; align-self: start;
+  border-radius: 999px; background: color-mix(in srgb, var(--surface) 80%, transparent); border: 1px solid var(--line);
+  color: var(--ink); text-decoration: none; font-size: 15px;
+}
+.hero-rating[hidden] { display: none; }
+.hero-rating:hover { border-color: var(--ink); }
+.hero-rating .stars-avg { font-size: 17px; letter-spacing: 1px; }
+.hero-rating b { font-weight: 700; }
+.hero-rating span.muted { color: var(--muted); }
 .reviews-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 40px; align-items: start; }
 @media (max-width: 900px) { .reviews-grid { grid-template-columns: 1fr; gap: 28px; } }
 .rating-summary { display: flex; align-items: center; gap: 18px; padding: 20px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -894,6 +904,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
           <a class="btn btn-primary" href="#udforsk">Udforsk uddannelser</a>
           <a class="btn btn-ghost" href="#ai">Spørg AI-guiden</a>
         </div>
+        <a class="hero-rating" id="hero-rating" href="#anmeldelser" hidden></a>
         <p class="hero-note">Gratis · Ingen konto · Din profil og dine favoritter bliver i din browser</p>
       </div>
 
@@ -1371,10 +1382,10 @@ a.feature h3::after { content: " →"; color: var(--muted); }
   </div>
 </footer>
 
-<script src="engine.js?v=202611301421"></script>
-<script src="supabase.js?v=202611301421"></script>
-<script src="company.js?v=202611301421"></script>
-<script src="reviews.js?v=202611301421"></script>
-<script src="site.js?v=202611301421"></script>
+<script src="engine.js?v=202611301428"></script>
+<script src="supabase.js?v=202611301428"></script>
+<script src="company.js?v=202611301428"></script>
+<script src="reviews.js?v=202611301428"></script>
+<script src="site.js?v=202611301428"></script>
 </body>
 </html>

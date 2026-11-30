@@ -61,7 +61,25 @@
     return `<div class="review-list">${items}</div>${more}`;
   }
 
+  /** A small badge at the top of the front page: just the stars and the average. */
+  function renderBadge() {
+    const badge = $('hero-rating');
+    if (!badge) return;
+    const total = Number(state.stats?.total || 0);
+    if (state.error || total === 0) {
+      badge.hidden = true;
+      return;
+    }
+    const average = Number(state.stats.average);
+    const shown = average.toFixed(1).replace('.', ',');
+    const count = total === 1 ? '1 anmeldelse' : `${total} anmeldelser`;
+    badge.innerHTML = `<span class="stars-avg" aria-hidden="true"><span style="width:${(average / 5) * 100}%"></span></span><b>${shown}</b><span class="muted">· ${count}</span>`;
+    badge.setAttribute('aria-label', `${shown} ud af 5 stjerner ud fra ${count}. Se anmeldelserne`);
+    badge.hidden = false;
+  }
+
   function render() {
+    renderBadge();
     const out = $('reviews-summary');
     if (!out) return;
     if (!C?.configured) {
