@@ -620,6 +620,35 @@ footer { border-top: 1px solid var(--line); padding-block: 36px; font-size: 15px
 .cv-icon { font-size: 30px; line-height: 1; flex: none; }
 .cv-error { color: #b3261e; font-size: 15px; }
 #forslag { scroll-margin-top: 100px; }
+
+/* Reviews */
+.reviews-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 40px; align-items: start; }
+@media (max-width: 900px) { .reviews-grid { grid-template-columns: 1fr; gap: 28px; } }
+.rating-summary { display: flex; align-items: center; gap: 18px; padding: 20px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.rating-big { font-family: var(--font-display); font-size: 56px; font-weight: 700; line-height: 1; }
+.stars-avg { position: relative; display: inline-block; font-size: 26px; line-height: 1; letter-spacing: 2px; color: var(--line); }
+.stars-avg::before { content: "★★★★★"; }
+.stars-avg span { position: absolute; inset: 0 auto 0 0; overflow: hidden; white-space: nowrap; color: #E8A317; }
+.stars-avg span::before { content: "★★★★★"; }
+.stars { color: #E8A317; letter-spacing: 1px; font-size: 18px; }
+.stars-off { color: var(--line); }
+.review-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 640px) { .review-list { grid-template-columns: 1fr; } }
+.review { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
+.review-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.review-text { font-size: 15.5px; white-space: pre-line; overflow-wrap: anywhere; }
+.review-by { font-size: 14px; color: var(--muted); }
+.review-by b { color: var(--ink); }
+.review-form h3 { margin: 0; font-family: var(--font-display); font-size: 22px; }
+.star-picker { border: 0; margin: 0; padding: 0; display: grid; gap: 4px; }
+.star-picker legend { font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 4px; }
+.star-input { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2px; }
+.star-input input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.star-input label { font-size: 36px; line-height: 1; color: var(--line); cursor: pointer; padding: 0 2px; font-weight: 400; }
+.star-input input:checked ~ label, .star-input label:hover, .star-input label:hover ~ label { color: #E8A317; }
+.star-input input:focus-visible + label { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .add-row { display: flex; gap: 8px; max-width: 440px; }
 .add-row .btn { padding: 10px 18px; flex: none; }
 .meter { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
@@ -842,6 +871,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
           <li><a href="#saadan"><b>Sådan virker det</b><small>Fra “ved ikke” til en plan</small></a></li>
           <li><a href="#skoler"><b>For skoler og vejledere</b><small>Brug det i vejledningen</small></a></li>
           <li><a href="#spoergsmaal"><b>Spørgsmål og svar</b><small>Det bliver vi tit spurgt om</small></a></li>
+          <li><a href="#anmeldelser"><b>Anmeldelser</b><small>Det siger brugerne</small></a></li>
           <li><a href="#hent"><b>Appen er på vej</b><small>Til iPhone og Android</small></a></li>
           <li><a href="#kontakt"><b>Kontakt</b><small>Skriv til os</small></a></li>
           <li><a href="#privatliv"><b>Privatliv</b><small>Hvad der bliver gemt</small></a></li>
@@ -1173,6 +1203,37 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     </div>
   </section>
 
+  <section id="anmeldelser" data-page="forside">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Anmeldelser</p>
+        <h2>Det siger brugerne</h2>
+        <p>Ægte anmeldelser fra elever, forældre, vejledere og virksomheder. Alle bliver læst igennem, før de bliver vist, også de kritiske.</p>
+      </div>
+      <div class="reviews-grid">
+        <div class="stack" id="reviews-summary" aria-live="polite"><p class="muted">Henter anmeldelser …</p></div>
+        <form class="review-form" id="review-form" novalidate>
+          <h3>Skriv en anmeldelse</h3>
+          <p class="small muted hidden-note" id="review-sent-note" hidden>Tak, du har allerede skrevet en anmeldelse fra denne browser. Du er velkommen til at skrive igen, hvis du har mere på hjerte.</p>
+          <fieldset class="star-picker">
+            <legend>Hvor mange stjerner?</legend>
+            <div class="star-input" id="r-stars"><input type="radio" name="rating" id="r-star-5" value="5"><label for="r-star-5" title="5 stjerner"><span class="sr-only">5 stjerner</span>★</label><input type="radio" name="rating" id="r-star-4" value="4"><label for="r-star-4" title="4 stjerner"><span class="sr-only">4 stjerner</span>★</label><input type="radio" name="rating" id="r-star-3" value="3"><label for="r-star-3" title="3 stjerner"><span class="sr-only">3 stjerner</span>★</label><input type="radio" name="rating" id="r-star-2" value="2"><label for="r-star-2" title="2 stjerner"><span class="sr-only">2 stjerner</span>★</label><input type="radio" name="rating" id="r-star-1" value="1"><label for="r-star-1" title="1 stjerne"><span class="sr-only">1 stjerne</span>★</label></div>
+            <span class="small muted" id="r-stars-text" aria-live="polite"></span>
+          </fieldset>
+          <div class="row-2">
+            <div class="field"><label for="r-name">Fornavn</label><input id="r-name" maxlength="60" autocomplete="given-name"></div>
+            <div class="field"><label for="r-role">Jeg er</label><select id="r-role"></select></div>
+          </div>
+          <div class="field"><label for="r-comment">Din anmeldelse</label><textarea id="r-comment" maxlength="1000" placeholder="Hvad har Fremtidskompasset hjulpet dig med? Hvad kunne være bedre?"></textarea></div>
+          <div class="hp" aria-hidden="true"><label for="r-website">Lad dette felt være tomt</label><input id="r-website" tabindex="-1" autocomplete="off"></div>
+          <div id="review-message"></div>
+          <button class="btn btn-primary" type="submit">Send anmeldelse</button>
+          <p class="small muted">Vi viser dit fornavn og hvem du er. Skriv ikke andre personlige oplysninger.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
   <section id="skoler" data-page="forside" class="schools">
     <div class="wrap schools-grid">
       <div class="section-head" style="margin-bottom:0">
@@ -1303,6 +1364,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     <ul class="footer-links">
       <li><a href="#funktioner">Funktioner</a></li>
       <li><a href="#skoler">For skoler</a></li>
+      <li><a href="#anmeldelser">Anmeldelser</a></li>
       <li><a href="#spoergsmaal">Spørgsmål</a></li>
       <li><a href="#kontakt">Kontakt</a></li>
       <li><a href="#privatliv">Privatliv</a></li>
@@ -1311,9 +1373,10 @@ a.feature h3::after { content: " →"; color: var(--muted); }
   </div>
 </footer>
 
-<script src="engine.js?v=202611301347"></script>
-<script src="supabase.js?v=202611301347"></script>
-<script src="company.js?v=202611301347"></script>
-<script src="site.js?v=202611301347"></script>
+<script src="engine.js?v=202611301414"></script>
+<script src="supabase.js?v=202611301414"></script>
+<script src="company.js?v=202611301414"></script>
+<script src="reviews.js?v=202611301414"></script>
+<script src="site.js?v=202611301414"></script>
 </body>
 </html>

@@ -35,6 +35,8 @@
     ownPosts: [],
     pending: [],
     approved: [],
+    pendingReviews: [],
+    approvedReviews: [],
     vacancies: null, // null until loaded
     vacanciesError: false,
     message: '',
@@ -73,7 +75,7 @@
   async function loadAccount() {
     const user = state.session?.user;
     if (!user) {
-      Object.assign(state, { company: null, isAdmin: false, ownPosts: [], pending: [], approved: [] });
+      Object.assign(state, { company: null, isAdmin: false, ownPosts: [], pending: [], approved: [], pendingReviews: [], approvedReviews: [] });
       return;
     }
     const [company, admin, own] = await Promise.all([
@@ -89,12 +91,29 @@
       const posts = all.data || [];
       state.pending = posts.filter((p) => p.status === 'pending');
       state.approved = posts.filter((p) => p.status === 'approved');
+      const reviews = await db.from('reviews').select('id, name, role, rating, comment, status, created_at').neq('status', 'rejected').order('created_at', { ascending: false });
+      state.pendingReviews = (reviews.data || []).filter((r) => r.status === 'pending');
+      state.approvedReviews = (reviews.data || []).filter((r) => r.status === 'approved');
     }
   }
 
   async function refresh() {
     await loadAccount();
     render();
+  }
+
+  // ---------------------------------------------------------------- Reviews
+
+  /** Stars as text, e.g. 4 of 5. Used for single reviews; the average uses its own bar. */
+  const stars = (rating) => `<span class="stars" aria-label="${rating} ud af 5 stjerner">${'★'.repeat(rating)}<span class="stars-off">${'★'.repeat(5 - rating)}</span></span>`;
+
+  function reviewCard(review, actions = '') {
+    return `<article class="review">
+      <div class="review-head">${stars(review.rating)}<span class="small muted">${esc(new Date(review.created_at).toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' }))}</span></div>
+      <p class="review-text">${esc(review.comment)}</p>
+      <p class="review-by"><b>${esc(review.name)}</b> · ${esc(review.role)}</p>
+      ${actions ? `<div class="row-actions">${actions}</div>` : ''}
+    </article>`;
   }
 
   // ---------------------------------------------------------------- Vacancies under Jobs
@@ -246,6 +265,15 @@
           : '<p class="small muted">Der er ingen opslag, der venter.</p>'}
         ${state.approved.length ? `<details class="company-edit"><summary>Godkendte opslag fra virksomheder (${state.approved.length})</summary><div class="stack">
           ${state.approved.map((p) => vacancyCard(p, { actions: `<button class="btn btn-ghost" type="button" data-post-status="rejected" data-post-id="${esc(p.id)}">Skjul igen</button>` })).join('')}</div></details>` : ''}
+      </div>
+      <div class="admin-box">
+        <h3>Godkend anmeldelser <span class="count">${state.pendingReviews.length}</span></h3>
+        <p class="small muted">Godkend dem, der er ægte og handler om Fremtidskompasset, også de kritiske. Afvis spam og upassende indhold.</p>
+        ${state.pendingReviews.length
+          ? state.pendingReviews.map((r) => reviewCard(r, `<button class="btn btn-primary" type="button" data-review-status="approved" data-review-id="${esc(r.id)}">Godkend</button><button class="btn btn-ghost" type="button" data-review-status="rejected" data-review-id="${esc(r.id)}">Afvis</button>`)).join('')
+          : '<p class="small muted">Der er ingen anmeldelser, der venter.</p>'}
+        ${state.approvedReviews.length ? `<details class="company-edit"><summary>Godkendte anmeldelser (${state.approvedReviews.length})</summary><div class="stack">
+          ${state.approvedReviews.map((r) => reviewCard(r, `<button class="btn btn-ghost" type="button" data-review-status="rejected" data-review-id="${esc(r.id)}">Skjul igen</button>`)).join('')}</div></details>` : ''}
       </div>` : '';
     return `<div class="company-top"><div><p class="small muted">Logget ind som</p><h3>${esc(c.name || 'Jeres virksomhed')}</h3></div>
         <button class="btn btn-ghost" type="button" data-company-logout>Log ud</button></div>
@@ -425,6 +453,18 @@
         return;
       }
 
+      const reviewStatus = event.target.closest('[data-review-status]');
+      if (reviewStatus) {
+        withBusy('top', async () => {
+          const { error } = await db.from('reviews').update({ status: reviewStatus.dataset.reviewStatus }).eq('id', reviewStatus.dataset.reviewId);
+          if (error) throw error;
+          await loadAccount();
+          document.dispatchEvent(new Event('fk:reviews-changed'));
+          state.message = reviewStatus.dataset.reviewStatus === 'approved' ? 'Anmeldelsen er godkendt og kan nu ses på forsiden.' : 'Anmeldelsen er skjult.';
+        });
+        return;
+      }
+
       const status = event.target.closest('[data-post-status]');
       if (status) {
         withBusy('top', async () => {
@@ -469,7 +509,7 @@
     loadVacancies();
   }
 
-  window.FKCompany = { renderVacancies, configured };
+  window.FKCompany = { renderVacancies, configured, db, reviewCard, stars };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
