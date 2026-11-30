@@ -26,7 +26,7 @@
     if (!C?.configured) return render();
     const [stats, reviews] = await Promise.all([
       C.db.rpc('review_stats'),
-      C.db.from('reviews').select('id, name, role, rating, comment, created_at').eq('status', 'approved').order('created_at', { ascending: false }).limit(60),
+      C.db.from('reviews').select('id, role, rating, comment, created_at').eq('status', 'approved').order('created_at', { ascending: false }).limit(60),
     ]);
     state.error = Boolean(stats.error || reviews.error);
     state.stats = stats.data?.[0] || { average: null, total: 0 };
@@ -96,8 +96,8 @@
   async function submit(event) {
     event.preventDefault();
     const form = event.target;
+    // Reviews are anonymous: no name is sent or stored.
     const data = {
-      name: $('r-name').value.trim(),
       role: $('r-role').value,
       rating: state.rating,
       comment: $('r-comment').value.trim(),
@@ -105,7 +105,6 @@
     // A hidden field people can't see; only spam robots fill it in.
     if ($('r-website').value) return message('ok', 'Tak for din anmeldelse!');
     if (data.rating < 1) return message('error', 'Vælg, hvor mange stjerner du vil give.');
-    if (data.name.length < 2) return message('error', 'Skriv dit fornavn.');
     if (!data.role) return message('error', 'Vælg, hvem du er.');
     if (data.comment.length < 10) return message('error', 'Skriv lidt mere, mindst 10 tegn.');
 

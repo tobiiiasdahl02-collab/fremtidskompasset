@@ -91,7 +91,7 @@
       const posts = all.data || [];
       state.pending = posts.filter((p) => p.status === 'pending');
       state.approved = posts.filter((p) => p.status === 'approved');
-      const reviews = await db.from('reviews').select('id, name, role, rating, comment, status, created_at').neq('status', 'rejected').order('created_at', { ascending: false });
+      const reviews = await db.from('reviews').select('id, role, rating, comment, status, created_at').neq('status', 'rejected').order('created_at', { ascending: false });
       state.pendingReviews = (reviews.data || []).filter((r) => r.status === 'pending');
       state.approvedReviews = (reviews.data || []).filter((r) => r.status === 'approved');
     }
@@ -111,7 +111,7 @@
     return `<article class="review">
       <div class="review-head">${stars(review.rating)}<span class="small muted">${esc(new Date(review.created_at).toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' }))}</span></div>
       <p class="review-text">${esc(review.comment)}</p>
-      <p class="review-by"><b>${esc(review.name)}</b> · ${esc(review.role)}</p>
+      <p class="review-by"><b>${esc(review.role)}</b></p>
       ${actions ? `<div class="row-actions">${actions}</div>` : ''}
     </article>`;
   }
