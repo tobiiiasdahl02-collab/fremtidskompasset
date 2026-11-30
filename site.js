@@ -71,7 +71,110 @@
   const esc = (text) => String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const words = (query) => F.normalize(query).split(/\s+/).filter(Boolean);
   const scrollBehavior = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
-  const goTo = (id) => $(id).scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+
+  // ---------------------------------------------------------------- Pages
+  // The site is split into pages: only one is shown at a time, and the bar at the top stays.
+  // Every section says which page it belongs to (data-page). The address ends in #<id>, so
+  // the back button works and a page can be shared. An id can be a page or a section on a page,
+  // e.g. #kontakt opens the "Om" page and scrolls down to the contact form.
+  const PageTitles = {
+    forside: 'Fremtidskompasset',
+    udforsk: 'Udforsk uddannelser',
+    soeg: 'Søg',
+    ordbog: 'Ordbog',
+    profil: 'Profil',
+    test: 'Personlighedstest',
+    ai: 'Spørg AI-guiden',
+    jobs: 'Jobs',
+    virksomhed: 'Virksomhed',
+    favoritter: 'Favoritter',
+    om: 'Om Fremtidskompasset',
+  };
+  const pageParts = [...document.querySelectorAll('[data-page]')];
+  let currentPage = null;
+
+  /** Which page an id belongs to, and the element to scroll to (none means the top). */
+  function resolve(id) {
+    if (PageTitles[id]) return { page: id, target: null };
+    const element = id && /^[\w-]+$/.test(id) ? document.getElementById(id) : null;
+    const part = element?.closest('[data-page]');
+    if (!part) return { page: 'forside', target: null };
+    // The first part of a page is the page itself, so it opens at the top.
+    const first = pageParts.find((p) => p.dataset.page === part.dataset.page);
+    return { page: part.dataset.page, target: element === first ? null : element };
+  }
+
+  function showPage(id, scrollTarget, initial = false) {
+    const { page, target } = resolve(id);
+    const changed = page !== currentPage;
+    currentPage = page;
+    pageParts.forEach((part) => { part.hidden = part.dataset.page !== page; });
+    document.title = page === 'forside' ? 'Fremtidskompasset' : `${PageTitles[page]} · Fremtidskompasset`;
+
+    // Show in the bar which page you are on.
+    // Links marked data-alias lead to a page that has its own place in the bar, so only that is marked.
+    document.querySelectorAll('#site-menu a[href^="#"]:not([data-alias])').forEach((link) => {
+      // The front page is reached with the logo, so nothing in the bar is marked there.
+      const on = page !== 'forside' && resolve(link.getAttribute('href').slice(1)).page === page;
+      if (on) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('.menu-group').forEach((group) => {
+      group.classList.toggle('current', Boolean(group.querySelector('a[aria-current="page"]')));
+    });
+
+    const scrollTo = scrollTarget || target;
+    if (scrollTo) {
+      scrollTo.scrollIntoView({ behavior: changed ? 'auto' : scrollBehavior(), block: scrollTarget ? 'center' : 'start' });
+    } else if (changed) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    if (changed && !initial) {
+      // Screen readers start reading from the new page's heading.
+      const heading = pageParts.find((p) => !p.hidden)?.querySelector('h1, h2');
+      if (heading) {
+        heading.setAttribute('tabindex', '-1');
+        heading.focus({ preventScroll: true });
+      }
+    }
+    return changed;
+  }
+
+  /** Goes to a page (or a section on a page) from code, as if a link had been clicked. */
+  function goTo(id, scrollTarget) {
+    if (location.hash !== `#${id}`) history.pushState(null, '', `#${id}`);
+    const changed = showPage(id, scrollTarget);
+    // Already on the page: go to its top, like a link to it would.
+    if (!changed && !scrollTarget && !resolve(id).target) window.scrollTo({ top: 0, behavior: scrollBehavior() });
+  }
+
+  // Links to a page are handled here, so the browser doesn't jump to the section by itself.
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    const id = link.getAttribute('href').slice(1);
+    if (!id) return;
+    event.preventDefault();
+    goTo(id);
+  }, true);
+  // On back/forward and when a link is opened directly, the browser jumps to the section by
+  // itself just after the page is shown. Put the view where it belongs once it has done that.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  function settle() {
+    requestAnimationFrame(() => {
+      const { target } = resolve(location.hash.slice(1));
+      if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+      else window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+  }
+  function onAddressChange() {
+    showPage(location.hash.slice(1));
+    settle();
+  }
+  window.addEventListener('hashchange', onAddressChange);
+  window.addEventListener('popstate', onAddressChange);
+  window.addEventListener('load', settle);
+  window.FKPages = { goTo };
   const levelOf = (id) => F.Levels.find((level) => level.id === id);
 
   /** Browser storage can be blocked or full. The site still works, it just forgets on reload. */
@@ -270,7 +373,7 @@
     explorer.program = programName || null;
     renderExplorer();
     const target = programName && $('detail').querySelector('.program.highlight');
-    (target || $('udforsk')).scrollIntoView({ behavior: scrollBehavior(), block: target ? 'center' : 'start' });
+    goTo('udforsk', target || null);
   }
 
   $('level-tabs').addEventListener('click', (event) => {
@@ -956,6 +1059,7 @@
   });
 
   // ---------------------------------------------------------------- Start
+  showPage(location.hash.slice(1), null, true);
   selectLevel(explorer.level);
   renderSearch();
   renderProfilePills();

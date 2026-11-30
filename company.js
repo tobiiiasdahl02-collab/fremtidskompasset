@@ -458,9 +458,10 @@
       if (event === 'TOKEN_REFRESHED' || (event === 'SIGNED_IN' && sameUser)) return;
       if (event === 'PASSWORD_RECOVERY') {
         state.view = 'recovery';
-        setTimeout(() => $('virksomhed')?.scrollIntoView(), 0);
+        setTimeout(() => window.FKPages?.goTo('virksomhed'), 0);
       }
-      if (event === 'SIGNED_IN' && /type=signup/.test(location.hash)) setTimeout(() => $('virksomhed')?.scrollIntoView(), 0);
+      // Coming back from the link in the confirmation e-mail.
+      if (event === 'SIGNED_IN' && /type=signup/.test(location.hash)) setTimeout(() => window.FKPages?.goTo('virksomhed'), 0);
       if (event === 'SIGNED_OUT') state.view = 'login';
       // Supabase calls this inside its own lock, so the database is queried just after.
       setTimeout(refresh, 0);

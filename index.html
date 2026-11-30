@@ -190,6 +190,17 @@ p { margin: 0; }
 .menu-toggle svg { width: 18px; height: 18px; }
 .nav .btn { padding: 9px 18px; font-size: 15px; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .menu-title svg { transition: none; } }
+/* Pages: only the page you are on is shown, and the bar marks it. */
+[data-page][hidden] { display: none !important; }
+main { min-height: calc(100vh - 260px); }
+.menu-title, .menu-single { position: relative; }
+.menu-group.current > .menu-title, .menu-single[aria-current="page"] { color: var(--ink); }
+.menu-group.current > .menu-title::after, .menu-single[aria-current="page"]::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 1px; height: 2.5px; border-radius: 2px; background: var(--action);
+}
+.menu-list a[aria-current="page"] { background: color-mix(in srgb, var(--action) 10%, transparent); }
+.menu-list a[aria-current="page"] b { color: var(--action); }
+h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 /* Below this width all the headings don't fit on one line, so the Menu button is used. */
 @media (max-width: 1180px) {
   .menu-toggle { display: inline-flex; }
@@ -210,6 +221,9 @@ p { margin: 0; }
   .menu-list a { padding: 8px 0; }
   .menu-list a:hover { background: none; text-decoration: underline; }
   .menu-single { padding: 12px 0; font-size: 16px; color: var(--ink); }
+  .menu-group.current > .menu-title::after, .menu-single[aria-current="page"]::after { display: none; }
+  .menu-single[aria-current="page"] { color: var(--action); }
+  .menu-list a[aria-current="page"] { background: none; }
   .menu-cta { grid-column: 1 / -1; margin-top: 8px; }
 }
 @media (min-width: 1181px) { .menu-cta { display: none; } }
@@ -799,7 +813,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
       <div class="menu-group">
         <button class="menu-title" type="button" aria-expanded="false" aria-controls="menu-dig">Find dig selv<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         <ul class="menu-list" id="menu-dig">
-          <li><a href="#forslag"><b>Hvad passer til dig?</b><small>5 forslag ud fra din profil</small></a></li>
+          <li><a href="#forslag" data-alias><b>Hvad passer til dig?</b><small>5 forslag ud fra din profil</small></a></li>
           <li><a href="#test"><b>Personlighedstest</b><small>12 spørgsmål og din persona</small></a></li>
           <li><a href="#ai"><b>Spørg AI-guiden</b><small>Find min fremtid og AI-vejleder</small></a></li>
         </ul>
@@ -816,7 +830,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
         <ul class="menu-list" id="menu-virksomhed">
           <li><a href="#virksomhed" data-company-open="signup"><b>For virksomheder</b><small>Opret jer gratis, og slå stillinger op</small></a></li>
           <li><a href="#virksomhed" data-company-open="login"><b>Log ind</b><small>For virksomheder, der er oprettet</small></a></li>
-          <li><a href="#jobs" data-jobs-open="vacancies"><b>Ledige stillinger</b><small>Job, lærepladser og praktik fra virksomheder</small></a></li>
+          <li><a href="#jobs" data-jobs-open="vacancies" data-alias><b>Ledige stillinger</b><small>Job, lærepladser og praktik fra virksomheder</small></a></li>
         </ul>
       </div>
       <a class="menu-single" href="#profil">Profil</a>
@@ -840,7 +854,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
 </header>
 
 <main id="top">
-  <div class="hero">
+  <div class="hero" data-page="forside">
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="eyebrow">Uddannelsesvejledning i lommen</p>
@@ -881,7 +895,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     </div>
   </div>
 
-  <section id="udforsk">
+  <section id="udforsk" data-page="udforsk">
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Udforsk</p>
@@ -896,7 +910,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     </div>
   </section>
 
-  <section id="soeg" class="how">
+  <section id="soeg" data-page="soeg" class="how">
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Søg</p>
@@ -911,7 +925,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     </div>
   </section>
 
-  <section id="profil">
+  <section id="profil" data-page="profil">
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Profil</p>
@@ -983,7 +997,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     </div>
   </section>
 
-  <section id="test" class="how">
+  <section id="test" data-page="test" class="how">
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Personlighedstest</p>
@@ -994,7 +1008,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     </div>
   </section>
 
-  <section id="jobs">
+  <section id="jobs" data-page="jobs">
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Jobs</p>
@@ -1017,7 +1031,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
           </div>
   </section>
 
-  <section id="virksomhed">
+  <section id="virksomhed" data-page="virksomhed">
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Virksomhed</p>
@@ -1036,7 +1050,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     </div>
   </section>
 
-  <section id="ai" class="how">
+  <section id="ai" data-page="ai" class="how">
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Find min fremtid</p>
@@ -1058,7 +1072,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     </div>
   </section>
 
-  <section id="ordbog">
+  <section id="ordbog" data-page="ordbog">
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Ordbog</p>
@@ -1073,7 +1087,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     </div>
   </section>
 
-  <section id="favoritter" class="how">
+  <section id="favoritter" data-page="favoritter" class="how">
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Favoritter</p>
@@ -1084,7 +1098,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     </div>
   </section>
 
-  <section id="funktioner">
+  <section id="funktioner" data-page="forside">
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Det hele ét sted</p>
@@ -1136,7 +1150,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     </div>
   </section>
 
-  <section id="saadan" class="how">
+  <section id="saadan" data-page="forside" class="how">
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Sådan virker det</p>
@@ -1159,7 +1173,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     </div>
   </section>
 
-  <section id="skoler" class="schools">
+  <section id="skoler" data-page="forside" class="schools">
     <div class="wrap schools-grid">
       <div class="section-head" style="margin-bottom:0">
         <p class="eyebrow">For skoler og vejledere</p>
@@ -1177,7 +1191,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     </div>
   </section>
 
-  <section id="spoergsmaal">
+  <section id="spoergsmaal" data-page="om">
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Spørgsmål og svar</p>
@@ -1216,7 +1230,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     </div>
   </section>
 
-  <section id="hent" style="padding-top:0">
+  <section id="hent" data-page="forside" style="padding-top:0">
     <div class="wrap">
       <div class="download-card">
         <div>
@@ -1231,7 +1245,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     </div>
   </section>
 
-  <section id="kontakt" class="how">
+  <section id="kontakt" data-page="om" class="how">
     <div class="wrap contact-grid">
       <div class="section-head" style="margin-bottom:0">
         <p class="eyebrow">Kontakt</p>
@@ -1269,7 +1283,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     </div>
   </section>
 
-  <section id="privatliv" class="privacy">
+  <section id="privatliv" data-page="om" class="privacy">
     <div class="wrap privacy-text">
       <h2>Privatliv</h2>
       <p>Din profil og dine favoritter bliver kun gemt i din egen browser på den enhed, du bruger. Rydder du browserens data, forsvinder de også.</p>
@@ -1297,9 +1311,9 @@ a.feature h3::after { content: " →"; color: var(--muted); }
   </div>
 </footer>
 
-<script src="engine.js?v=202611301323"></script>
-<script src="supabase.js?v=202611301323"></script>
-<script src="company.js?v=202611301323"></script>
-<script src="site.js?v=202611301323"></script>
+<script src="engine.js?v=202611301347"></script>
+<script src="supabase.js?v=202611301347"></script>
+<script src="company.js?v=202611301347"></script>
+<script src="site.js?v=202611301347"></script>
 </body>
 </html>
