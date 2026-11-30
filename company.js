@@ -237,7 +237,7 @@
   function dashboard() {
     const c = state.company || {};
     const own = state.ownPosts.length
-      ? state.ownPosts.map((p) => vacancyCard(p, { showStatus: true, actions: `<button class="link-btn muted" type="button" data-post-delete="${esc(p.id)}">Slet opslag</button>` })).join('')
+      ? state.ownPosts.map((p) => vacancyCard(p, { showStatus: true, actions: `${state.isAdmin && p.status !== 'approved' ? `<button class="btn btn-primary" type="button" data-post-status="approved" data-post-id="${esc(p.id)}">Godkend</button>` : ''}<button class="link-btn muted" type="button" data-post-delete="${esc(p.id)}">Slet opslag</button>` })).join('')
       : '<p class="small muted">I har ikke slået nogen stillinger op endnu.</p>';
     const admin = state.isAdmin ? `<div class="admin-box">
         <h3>Godkend opslag <span class="count">${state.pending.length}</span></h3>
