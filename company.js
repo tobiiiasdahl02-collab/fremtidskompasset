@@ -85,7 +85,7 @@
     state.isAdmin = Boolean(admin.data);
     state.ownPosts = own.data || [];
     if (state.isAdmin) {
-      const all = await db.from('job_posts').select(PostFields).neq('company_id', user.id).order('created_at', { ascending: false });
+      const all = await db.from('job_posts').select(PostFields).order('created_at', { ascending: false });
       const posts = all.data || [];
       state.pending = posts.filter((p) => p.status === 'pending');
       state.approved = posts.filter((p) => p.status === 'approved');
