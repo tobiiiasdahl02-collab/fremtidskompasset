@@ -157,13 +157,13 @@ p { margin: 0; }
   min-width: 0;
 }
 .brand-mark { width: 34px; height: 34px; flex: none; }
-/* Menu: five groups, each with the page's sections underneath. Dropdowns on wide screens,
+/* Menu: the groups,  each with the page's sections underneath. Dropdowns on wide screens,
    one panel with every heading on narrow screens. */
-.menu { display: flex; align-items: center; gap: 4px; }
+.menu { display: flex; align-items: center; gap: 0; margin-left: 24px; }
 .menu-group { position: relative; }
 .menu-title, .menu-single {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 8px 12px; border-radius: 999px; border: 0; background: none;
+  padding: 8px 9px; border-radius: 999px; border: 0; background: none; white-space: nowrap;
   font: inherit; font-size: 15px; font-weight: 600; color: var(--muted); text-decoration: none; cursor: pointer;
 }
 .menu-title:hover, .menu-single:hover, .menu-title[aria-expanded="true"] { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
@@ -188,13 +188,14 @@ p { margin: 0; }
   font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
 }
 .menu-toggle svg { width: 18px; height: 18px; }
-.nav .btn { padding: 9px 18px; font-size: 15px; }
+.nav .btn { padding: 9px 18px; font-size: 15px; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .menu-title svg { transition: none; } }
-@media (max-width: 1000px) {
+/* Below this width all the headings don't fit on one line, so the Menu button is used. */
+@media (max-width: 1180px) {
   .menu-toggle { display: inline-flex; }
   .nav .btn { display: none; }
   .menu {
-    display: none; position: absolute; top: 100%; left: 0; right: 0;
+    display: none; position: absolute; top: 100%; left: 0; right: 0; margin-left: 0;
     max-height: calc(100vh - 70px); overflow-y: auto;
     background: var(--surface); border-bottom: 1px solid var(--line);
     box-shadow: 0 18px 40px -20px rgba(16, 28, 46, 0.4);
@@ -211,7 +212,7 @@ p { margin: 0; }
   .menu-single { padding: 12px 0; font-size: 16px; color: var(--ink); }
   .menu-cta { grid-column: 1 / -1; margin-top: 8px; }
 }
-@media (min-width: 1001px) { .menu-cta { display: none; } }
+@media (min-width: 1181px) { .menu-cta { display: none; } }
 @media (max-width: 560px) {
   .menu { grid-template-columns: 1fr; padding-inline: 16px; gap: 0; }
   .menu-list small { display: none; }
@@ -658,6 +659,52 @@ footer { border-top: 1px solid var(--line); padding-block: 36px; font-size: 15px
 }
 .switch button[aria-selected="true"] { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, var(--surface)); }
 .jobs-tools { display: grid; gap: 16px; margin-bottom: 24px; }
+.switch.switch-3 { grid-template-columns: repeat(3, 1fr); max-width: 720px; }
+@media (max-width: 480px) { .switch.switch-3 button { font-size: 14px; padding: 8px 6px; } }
+.vacancy { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: grid; gap: 8px; align-content: start; }
+.vacancy h4 { margin: 0; font-family: var(--font-display); font-size: 18px; line-height: 1.25; }
+.vacancy-meta { font-size: 15px; color: var(--muted); }
+.vacancy-meta b { color: var(--ink); }
+.vacancy-more summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--action); }
+.vacancy-more[open] summary { margin-bottom: 6px; }
+.vacancy-text { white-space: pre-line; font-size: 15.5px; }
+.vacancy-apply { font-size: 15px; overflow-wrap: anywhere; }
+.status { justify-self: start; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.status-approved { background: color-mix(in srgb, #2F7D5B 18%, transparent); }
+.status-rejected { background: color-mix(in srgb, #b3261e 16%, transparent); }
+
+/* Company section */
+.company-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 40px; align-items: start; }
+@media (max-width: 900px) { .company-grid { grid-template-columns: 1fr; gap: 28px; } }
+.company-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; counter-reset: step; }
+.company-steps li { display: grid; grid-template-columns: 40px 1fr; column-gap: 14px; row-gap: 2px; counter-increment: step; }
+.company-steps li::before {
+  content: counter(step); grid-row: span 2; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--c-vid); color: #fff; font-family: var(--font-display); font-weight: 700;
+}
+.company-steps b { font-family: var(--font-display); font-size: 18px; }
+.company-steps span { color: var(--muted); font-size: 15.5px; }
+.company-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; display: grid; gap: 22px; min-width: 0; }
+@media (max-width: 480px) { .company-panel { padding: 20px; } }
+.company-panel h3 { margin: 0; font-family: var(--font-display); font-size: 22px; }
+.company-form { background: none; border: 0; border-radius: 0; padding: 0; }
+.company-switch { max-width: none; }
+.company-form .row-2 { align-items: start; }
+.company-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.company-top .btn { padding: 8px 16px; }
+.company-edit summary { cursor: pointer; font-weight: 600; color: var(--action); }
+.company-edit[open] summary { margin-bottom: 14px; }
+.admin-box { display: grid; gap: 12px; padding: 18px; border-radius: var(--radius); border: 2px dashed var(--c-vid); }
+.admin-box .count { font-size: 14px; vertical-align: middle; }
+.admin-box .btn { padding: 8px 16px; }
+.company-panel .btn:disabled { opacity: 0.5; cursor: wait; }
+.form-notice:empty { display: none; }
+.form-error { color: #b3261e; font-weight: 600; font-size: 15px; }
+.form-ok { color: #2F7D5B; font-weight: 600; font-size: 15px; }
+:root[data-theme="dark"] .form-error { color: #ff8a80; } :root[data-theme="dark"] .form-ok { color: #7fd1a8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .form-error { color: #ff8a80; } :root:not([data-theme="light"]) .form-ok { color: #7fd1a8; } }
+label.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; font-size: 15px; }
+label.check input { width: 20px; height: 20px; flex: none; margin-top: 2px; padding: 0; }
 .job-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 @media (max-width: 760px) { .job-list { grid-template-columns: 1fr; } }
 .job { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -762,6 +809,14 @@ a.feature h3::after { content: " →"; color: var(--muted); }
         <ul class="menu-list" id="menu-jobs">
           <li><a href="#jobs" data-jobs-open="jobs"><b>Jobs</b><small>Hvad laver de, og hvordan bliver du det?</small></a></li>
           <li><a href="#jobs" data-jobs-open="placements"><b>Praktik &amp; lærepladser</b><small>Forskellen, og hvor du finder dem</small></a></li>
+        </ul>
+      </div>
+      <div class="menu-group">
+        <button class="menu-title" type="button" aria-expanded="false" aria-controls="menu-virksomhed">Virksomhed<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <ul class="menu-list" id="menu-virksomhed">
+          <li><a href="#virksomhed" data-company-open="signup"><b>For virksomheder</b><small>Opret jer gratis, og slå stillinger op</small></a></li>
+          <li><a href="#virksomhed" data-company-open="login"><b>Log ind</b><small>For virksomheder, der er oprettet</small></a></li>
+          <li><a href="#jobs" data-jobs-open="vacancies"><b>Ledige stillinger</b><small>Job, lærepladser og praktik fra virksomheder</small></a></li>
         </ul>
       </div>
       <a class="menu-single" href="#profil">Profil</a>
@@ -944,12 +999,13 @@ a.feature h3::after { content: " →"; color: var(--muted); }
       <div class="section-head">
         <p class="eyebrow">Jobs</p>
         <h2>Job, praktik og lærepladser</h2>
-        <p>Se, hvad forskellige job går ud på, og hvordan du bliver det. Eller find ud af, hvordan du får en læreplads eller praktik.</p>
+        <p>Se, hvad forskellige job går ud på, og hvordan du bliver det. Find ud af, hvordan du får en læreplads eller praktik, eller se ledige stillinger fra virksomheder.</p>
       </div>
       <div class="jobs-tools">
-        <div class="switch" role="tablist" aria-label="Jobs eller praktik og lærepladser" id="jobs-switch">
+        <div class="switch switch-3" role="tablist" aria-label="Jobs, praktik og lærepladser eller ledige stillinger" id="jobs-switch">
           <button type="button" role="tab" data-jobs-tab="jobs" aria-selected="true">Jobs</button>
           <button type="button" role="tab" data-jobs-tab="placements" aria-selected="false">Praktik &amp;<br>lærepladser</button>
+          <button type="button" role="tab" data-jobs-tab="vacancies" aria-selected="false">Ledige<br>stillinger</button>
         </div>
         <div class="search-box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
@@ -959,6 +1015,25 @@ a.feature h3::after { content: " →"; color: var(--muted); }
       </div>
       <div class="job-list" id="job-list"></div>
           </div>
+  </section>
+
+  <section id="virksomhed">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Virksomhed</p>
+        <h2>Find de unge, der skal være jeres næste kolleger</h2>
+        <p>Opret jeres virksomhed gratis, og slå ledige stillinger, lærepladser og praktikpladser op. Unge finder dem under Jobs, lige der hvor de undersøger, hvad de vil være.</p>
+      </div>
+      <div class="company-grid">
+        <ol class="company-steps">
+          <li><b>Opret jeres virksomhed</b><span>Med navn, CVR-nummer og en e-mail, I logger ind med.</span></li>
+          <li><b>Slå en stilling op</b><span>Fuldtid, deltid, studiejob, fritidsjob, læreplads eller praktik. Skriv, hvordan man søger.</span></li>
+          <li><b>Vi tjekker opslaget</b><span>Alle opslag bliver godkendt, før de bliver vist, så siden kun har rigtige stillinger.</span></li>
+          <li><b>Unge søger direkte hos jer</b><span>Opslaget vises under Ledige stillinger og forsvinder selv efter ansøgningsfristen.</span></li>
+        </ol>
+        <div class="company-panel" id="company-app" aria-live="polite"><p class="muted">Henter …</p></div>
+      </div>
+    </div>
   </section>
 
   <section id="ai" class="how">
@@ -1119,7 +1194,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
         </details>
         <details>
           <summary>Hvor bliver mine oplysninger gemt?</summary>
-          <p>Din profil og dine favoritter bliver kun gemt i din egen browser på den enhed, du bruger. Vi har ingen konto og ingen server, hvor de ligger. Rydder du browserens data, forsvinder de.</p>
+          <p>Din profil og dine favoritter bliver kun gemt i din egen browser på den enhed, du bruger. Du skal ikke have en konto, og de ligger ikke på nogen server. Rydder du browserens data, forsvinder de. Kun virksomheder, der slår stillinger op, har en konto.</p>
         </details>
         <details>
           <summary>Hvor kommer oplysningerne om uddannelserne fra?</summary>
@@ -1199,6 +1274,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
       <h2>Privatliv</h2>
       <p>Din profil og dine favoritter bliver kun gemt i din egen browser på den enhed, du bruger. Rydder du browserens data, forsvinder de også.</p>
       <p>Når du skriver med AI-guiden eller AI-vejlederen, bliver dine beskeder sendt til en AI-tjeneste for at lave et svar. Har du taget personlighedstesten og vælger at snakke om resultatet, bliver resultatet sendt med. Skriv ikke personlige oplysninger som CPR-nummer i chatten.</p>
+      <p>Virksomheder, der opretter sig, får en konto med e-mail og adgangskode. Virksomhedens navn, CVR-nummer, by og opslag bliver gemt i vores database, så opslagene kan vises på siden. E-mailen bliver ikke vist. Sletter en virksomhed et opslag, forsvinder det med det samme.</p>
       <p>Hjemmesiden bruger ingen cookies til sporing.</p>
     </div>
   </section>
@@ -1222,6 +1298,8 @@ a.feature h3::after { content: " →"; color: var(--muted); }
 </footer>
 
 <script src="engine.js"></script>
+<script src="supabase.js"></script>
+<script src="company.js"></script>
 <script src="site.js"></script>
 </body>
 </html>

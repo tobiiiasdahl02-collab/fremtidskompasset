@@ -692,6 +692,13 @@
     const isJobs = jobsState.tab === 'jobs';
     document.querySelectorAll('[data-jobs-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.jobsTab === jobsState.tab)));
     const input = $('jobs-input');
+    if (jobsState.tab === 'vacancies') {
+      // Vacancies from companies come from the database, see company.js.
+      input.placeholder = 'Søg efter stilling, by eller virksomhed';
+      input.setAttribute('aria-label', 'Søg i ledige stillinger');
+      window.FKCompany.renderVacancies($('job-list'), jobsState.query, $('jobs-count'));
+      return;
+    }
     input.placeholder = isJobs ? 'Søg efter job, fx kok eller læge' : 'Søg efter fag, fx tømrer';
     input.setAttribute('aria-label', isJobs ? 'Søg efter job' : 'Søg efter praktik og lærepladser');
 
@@ -717,6 +724,9 @@
   $('jobs-input').addEventListener('input', () => {
     jobsState.query = $('jobs-input').value;
     renderJobs();
+  });
+  document.addEventListener('fk:vacancies', () => {
+    if (jobsState.tab === 'vacancies') renderJobs();
   });
 
   // ---------------------------------------------------------------- AI chat
