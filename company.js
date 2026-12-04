@@ -37,6 +37,7 @@
     approved: [],
     pendingReviews: [],
     approvedReviews: [],
+    licenses: [],
     vacancies: null, // null until loaded
     vacanciesError: false,
     message: '',
@@ -58,6 +59,7 @@
     if (/password should be at least|weak password/i.test(text)) return 'Adgangskoden skal være på mindst 8 tegn.';
     if (/rate limit|too many/i.test(text)) return 'Der er prøvet for mange gange. Vent et par minutter, og prøv igen.';
     if (/30 opslag|^Skriv /.test(text)) return text;
+    if (/duplicate key|unique/i.test(text)) return 'Koden fandtes i forvejen. Prøv igen.';
     if (/failed to fetch|network/i.test(text)) return 'Der er ingen forbindelse. Tjek dit internet, og prøv igen.';
     return 'Noget gik galt. Prøv igen om lidt.';
   }
@@ -94,6 +96,13 @@
       const reviews = await db.from('reviews').select('id, role, rating, comment, status, created_at').neq('status', 'rejected').order('created_at', { ascending: false });
       state.pendingReviews = (reviews.data || []).filter((r) => r.status === 'pending');
       state.approvedReviews = (reviews.data || []).filter((r) => r.status === 'approved');
+      const [licenses, members] = await Promise.all([
+        db.from('licenses').select('id, school, code, valid_until, seats').order('valid_until', { ascending: false }),
+        db.from('members').select('license_id').not('license_id', 'is', null),
+      ]);
+      const used = {};
+      (members.data || []).forEach((m) => { used[m.license_id] = (used[m.license_id] || 0) + 1; });
+      state.licenses = (licenses.data || []).map((l) => ({ ...l, used: used[l.id] || 0 }));
     }
   }
 
@@ -212,8 +221,8 @@
         </div>
         ${field('c-email', 'E-mail', '<input id="c-email" name="email" type="email" autocomplete="email" required>', 'Bruges til at logge ind. Den bliver ikke vist på siden.')}
         ${field('c-password', 'Adgangskode', '<input id="c-password" name="password" type="password" autocomplete="new-password" minlength="8" required>', 'Mindst 8 tegn')}
-        <label class="check"><input type="checkbox" name="terms" required> Jeg har læst og accepterer <a href="#vilkaar">brugervilkårene</a> og <a href="#gdpr">privatlivspolitikken</a>.</label>
-        <label class="check"><input type="checkbox" name="real" required> Vi slår kun rigtige, ledige stillinger op og ved, at alle opslag bliver tjekket, før de vises.</label>
+        <label class="check"><input type="checkbox" name="terms" required> <span>Jeg har læst og accepterer <a href="#vilkaar">brugervilkårene</a> og <a href="#gdpr">privatlivspolitikken</a>.</span></label>
+        <label class="check"><input type="checkbox" name="real" required> <span>Vi slår kun rigtige, ledige stillinger op og ved, at alle opslag bliver tjekket, før de vises.</span></label>
         <button class="btn btn-primary" type="submit">Opret virksomhed</button></form>`;
     }
     return `${tabs}<form class="company-form" data-company-form="login" novalidate>${notice('login')}
@@ -268,6 +277,22 @@
           ${state.approved.map((p) => vacancyCard(p, { actions: `<button class="btn btn-ghost" type="button" data-post-status="rejected" data-post-id="${esc(p.id)}">Skjul igen</button>` })).join('')}</div></details>` : ''}
       </div>
       <div class="admin-box">
+        <h3>Skolelicenser <span class="count">${state.licenses.length}</span></h3>
+        <p class="small muted">Giv skolen koden. Eleverne skriver den under Profil og får fuld adgang, til licensen udløber.</p>
+        ${state.licenses.length ? `<div class="legal-table-wrap"><table class="legal-table"><thead><tr><th scope="col">Skole</th><th scope="col">Kode</th><th scope="col">Gælder til</th><th scope="col">Elever</th><th scope="col"></th></tr></thead><tbody>
+          ${state.licenses.map((l) => `<tr><td data-label="Skole">${esc(l.school)}</td><td data-label="Kode"><code>${esc(l.code)}</code></td><td data-label="Gælder til">${esc(new Date(l.valid_until + 'T12:00:00').toLocaleDateString('da-DK'))}</td><td data-label="Elever">${l.used} af ${l.seats}</td><td><button class="link-btn muted" type="button" data-license-delete="${esc(l.id)}">Slet</button></td></tr>`).join('')}
+        </tbody></table></div>` : '<p class="small muted">Der er ingen licenser endnu.</p>'}
+        <form class="company-form" data-company-form="license" novalidate>
+          <div class="row-2">
+            <div class="field"><label for="l-school">Skole eller kommune</label><input id="l-school" name="school" maxlength="120" placeholder="Fx Østerbro Skole"></div>
+            <div class="field"><label for="l-until">Gælder til og med</label><input id="l-until" name="until" type="date" min="${today()}"></div>
+          </div>
+          <div class="field"><label for="l-seats">Antal elever</label><input id="l-seats" name="seats" type="number" min="1" max="100000" value="200"></div>
+          ${notice('license')}
+          <button class="btn btn-primary" type="submit">Opret licens og kode</button>
+        </form>
+      </div>
+      <div class="admin-box">
         <h3>Godkend anmeldelser <span class="count">${state.pendingReviews.length}</span></h3>
         <p class="small muted">Godkend dem, der er ægte og handler om Fremtidskompasset, også de kritiske. Afvis spam og upassende indhold.</p>
         ${state.pendingReviews.length
@@ -290,6 +315,12 @@
     if (!panel) return;
     if (!configured) {
       panel.innerHTML = '<h3>Åbner snart</h3><p class="muted">Snart kan virksomheder oprette sig her og slå ledige stillinger, lærepladser og praktikpladser op.</p>';
+      return;
+    }
+    if (state.session && !state.company && state.view !== 'recovery') {
+      panel.innerHTML = `<h3>Du er logget ind som elev eller privat bruger</h3>
+        <p>Log ud for at logge ind som virksomhed eller oprette en virksomhed.</p>
+        <button class="btn btn-ghost" type="button" data-company-logout>Log ud</button>`;
       return;
     }
     panel.innerHTML = state.session && state.view !== 'recovery' ? dashboard() : authView();
@@ -349,7 +380,26 @@
     },
   };
 
+  /** A code that is easy to read aloud: the school's name and four characters without 0/O or 1/I. */
+  function licenseCode(school) {
+    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const random = [...crypto.getRandomValues(new Uint8Array(6))].map((n) => letters[n % letters.length]).join('');
+    const name = school.toUpperCase().replace(/Æ/g, 'AE').replace(/Ø/g, 'OE').replace(/Å/g, 'AA').replace(/[^A-Z0-9]/g, '').slice(0, 10) || 'SKOLE';
+    return `${name}-${random}`;
+  }
+
   const Submit = {
+    async license(d) {
+      if (d.school.trim().length < 2) throw new Error('Skriv skolens eller kommunens navn.');
+      if (!d.until) throw new Error('Skriv, hvornår licensen udløber.');
+      const seats = Number(d.seats);
+      if (!Number.isInteger(seats) || seats < 1) throw new Error('Skriv, hvor mange elever licensen gælder for.');
+      const code = licenseCode(d.school);
+      const { error } = await db.from('licenses').insert({ school: d.school.trim(), code, valid_until: d.until, seats });
+      if (error) throw error;
+      await loadAccount();
+      state.message = `Licensen er oprettet. Koden er ${code}.`;
+    },
     async signup(d) {
       const { data, error } = await db.auth.signUp({
         email: d.email.trim(),
@@ -455,6 +505,18 @@
         return;
       }
 
+      const licenseDelete = event.target.closest('[data-license-delete]');
+      if (licenseDelete) {
+        if (!confirm('Vil du slette licensen? Eleverne mister adgangen med det samme.')) return;
+        withBusy('top', async () => {
+          const { error } = await db.from('licenses').delete().eq('id', licenseDelete.dataset.licenseDelete);
+          if (error) throw error;
+          await loadAccount();
+          state.message = 'Licensen er slettet.';
+        });
+        return;
+      }
+
       const reviewStatus = event.target.closest('[data-review-status]');
       if (reviewStatus) {
         withBusy('top', async () => {
@@ -503,7 +565,7 @@
         setTimeout(() => window.FKPages?.goTo('virksomhed'), 0);
       }
       // Coming back from the link in the confirmation e-mail.
-      if (event === 'SIGNED_IN' && /type=signup/.test(location.hash)) setTimeout(() => window.FKPages?.goTo('virksomhed'), 0);
+      if (event === 'SIGNED_IN' && /type=signup/.test(location.hash) && session?.user?.user_metadata?.account_type !== 'member') setTimeout(() => window.FKPages?.goTo('virksomhed'), 0);
       if (event === 'SIGNED_OUT') state.view = 'login';
       // Supabase calls this inside its own lock, so the database is queried just after.
       setTimeout(refresh, 0);

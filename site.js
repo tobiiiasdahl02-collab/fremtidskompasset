@@ -54,18 +54,22 @@
     }
 
     return {
-      async post(endpoint, body) {
+      /** The visitor's login goes along, so the server can check access (account.js). */
+      async post(endpoint, body, token) {
         await load();
+        const login = token ?? (await window.FKAccount?.token?.()) ?? null;
         const id = nextId++;
         const result = await new Promise((resolve) => {
           pending.set(id, resolve);
-          frame.contentWindow.postMessage({ id, endpoint, body }, ApiOrigin);
+          frame.contentWindow.postMessage({ id, endpoint, body, token: login }, ApiOrigin);
         });
         if (result.network) throw new TypeError('network');
         return result;
       },
     };
   })();
+
+  window.FKBridge = bridge;
 
   const $ = (id) => document.getElementById(id);
   const esc = (text) => String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -225,14 +229,14 @@
   // ---------------------------------------------------------------- Your data
   // Everything a visitor saves stays in their own browser. These are all the places it lives.
   const LocalKeys = ['fk-profile', 'fk-favorites', 'fk-review-sent', 'fk-last-visit', 'fk-consent'];
-  const InactiveDays = 365;
+  const InactiveDays = 183; // 6 months
 
   function deleteLocalData() {
     LocalKeys.forEach((key) => { try { localStorage.removeItem(key); } catch { /* Not available. */ } });
     try { indexedDB.deleteDatabase('fremtidskompasset'); } catch { /* Not available. */ }
   }
 
-  // Our deletion policy: data from a browser that hasn't visited for 12 months is deleted.
+  // Our deletion policy: data from a browser that hasn't visited for 6 months is deleted.
   (() => {
     const last = Number(store.get('fk-last-visit', 0));
     if (last && Date.now() - last > InactiveDays * 24 * 60 * 60 * 1000) deleteLocalData();
@@ -1068,6 +1072,11 @@
     if (fav) {
       event.preventDefault();
       event.stopPropagation();
+      // Favourites are part of full access.
+      if (window.FKAccount && !window.FKAccount.hasAccess()) {
+        goTo('konto');
+        return;
+      }
       toggleFavorite(fav.dataset.fav);
       return;
     }

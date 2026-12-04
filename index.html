@@ -691,6 +691,28 @@ footer { border-top: 1px solid var(--line); padding-block: 36px; font-size: 15px
 .footer-legal a { padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; color: var(--muted); font-size: 14px; }
 .footer-legal a:hover, .footer-legal a[aria-current="page"] { color: var(--ink); border-color: var(--ink); }
 
+/* Accounts and the paywall (account.js). Paid sections keep their heading, and the rest is
+   replaced by a short explanation until the visitor has access. */
+section.is-locked .wrap > :not(.section-head):not(.paywall):not(.account-panel) { display: none !important; }
+.paywall { display: flex; gap: 18px; align-items: flex-start; padding: 24px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); max-width: 720px; }
+.paywall-badge { font-size: 30px; line-height: 1; }
+.paywall h3 { margin: 0; font-family: var(--font-display); font-size: 22px; }
+.paywall .btn { justify-self: start; margin-top: 6px; }
+.paywall-price { font-size: 17px; }
+.account-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; display: grid; gap: 16px; margin-bottom: 28px; max-width: 760px; scroll-margin-top: 100px; }
+.account-panel[hidden] { display: none; }
+.account-panel h3 { margin: 0; font-family: var(--font-display); font-size: 21px; overflow-wrap: anywhere; }
+.access-status { font-weight: 600; }
+.access-status.ok { color: #2F7D5B; }
+:root[data-theme="dark"] .access-status.ok { color: #7fd1a8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .access-status.ok { color: #7fd1a8; } }
+.access-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 720px) { .access-options { grid-template-columns: 1fr; } }
+.access-option { display: grid; gap: 10px; align-content: start; padding: 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); }
+.access-option h4 { margin: 0; font-size: 17px; }
+.access-option .btn { justify-self: start; }
+.account-panel .link-btn.muted { justify-self: start; }
+
 /* Cookie consent (consent.js). "Accepter" and "Afvis" look exactly the same. */
 .consent-banner {
   position: fixed; z-index: 60; left: 16px; right: 16px; bottom: 16px; margin: 0 auto; max-width: 760px;
@@ -1019,7 +1041,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
           <a class="btn btn-ghost" href="#ai">Spørg AI-guiden</a>
         </div>
         <a class="hero-rating" id="hero-rating" href="#anmeldelser" hidden></a>
-        <p class="hero-note">Gratis · Ingen konto · Din profil og dine favoritter bliver i din browser</p>
+        <p class="hero-note">Kig gratis rundt · Fuld adgang for 19 kr./md. eller gennem din skole</p>
       </div>
 
       <div class="hero-phone" aria-label="Genveje som på appens forside">
@@ -1080,13 +1102,14 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     </div>
   </section>
 
-  <section id="profil" data-page="profil">
+  <section id="profil" data-paid data-page="profil">
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Profil</p>
         <h2>Din profil</h2>
         <p>Tilføj et billede, fortæl om dine interesser og dit drømmejob, og gem dit CV. Forslagene ændrer sig med det samme, når du ændrer din profil.</p>
       </div>
+      <div class="account-panel" id="konto" data-clarity-mask="true" aria-live="polite" hidden></div>
       <div class="profile-grid" data-clarity-mask="true">
         <form class="profile-form" id="profile-form" novalidate>
           <div class="stack">
@@ -1152,7 +1175,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     </div>
   </section>
 
-  <section id="test" data-page="test" class="how">
+  <section id="test" data-paid data-page="test" class="how">
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Personlighedstest</p>
@@ -1209,7 +1232,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     </div>
   </section>
 
-  <section id="ai" data-page="ai" class="how">
+  <section id="ai" data-paid data-page="ai" class="how">
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Find min fremtid</p>
@@ -1246,7 +1269,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     </div>
   </section>
 
-  <section id="favoritter" data-page="favoritter" class="how">
+  <section id="favoritter" data-paid data-page="favoritter" class="how">
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Favoritter</p>
@@ -1404,11 +1427,11 @@ a.feature h3::after { content: " →"; color: var(--muted); }
         </details>
         <details>
           <summary>Koster det noget?</summary>
-          <p>Nej, det er gratis for elever og studerende. Skoler og kommuner, der vil bruge Fremtidskompasset i vejledningen, kan kontakte os.</p>
+          <p>Du kan gratis udforske uddannelser, søge, bruge ordbogen og se job, løn og ledige stillinger. Fuld adgang med AI-guiden, AI-vejlederen, personlighedstesten, din profil med CV og forslag og favoritter koster 19 kr. om måneden inkl. moms. Går du på en skole med licens, får du fuld adgang gratis med en kode fra skolen.</p>
         </details>
         <details>
           <summary>Hvor bliver mine oplysninger gemt?</summary>
-          <p>Din profil og dine favoritter bliver kun gemt i din egen browser på den enhed, du bruger. Du skal ikke have en konto, og de ligger ikke på nogen server. Rydder du browserens data, forsvinder de. Kun virksomheder, der slår stillinger op, har en konto.</p>
+          <p>Din profil og dine favoritter bliver kun gemt i din egen browser på den enhed, du bruger. De ligger ikke på nogen server. Rydder du browserens data, forsvinder de, og har du ikke været inde i 6 måneder, sletter siden dem selv. Har du en bruger for at få fuld adgang, gemmer vi kun din e-mail og din adgang, ikke din profil.</p>
         </details>
         <details>
           <summary>Hvor kommer oplysningerne om uddannelserne fra?</summary>
@@ -1488,6 +1511,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
       <h2>Privatliv</h2>
       <p>Din profil og dine favoritter bliver kun gemt i din egen browser på den enhed, du bruger. Rydder du browserens data, forsvinder de også.</p>
       <p>Når du skriver med AI-guiden eller AI-vejlederen, bliver dine beskeder sendt til en AI-tjeneste for at lave et svar. Har du taget personlighedstesten og vælger at snakke om resultatet, bliver resultatet sendt med. Skriv ikke personlige oplysninger som CPR-nummer i chatten.</p>
+      <p>Har du en bruger for at få fuld adgang, gemmer vi din e-mail, din adgangskode (krypteret) og om du har adgang gennem en skole eller et abonnement. Betalingen håndteres af Stripe. Konti, der ikke har været brugt i 6 måneder, slettes automatisk.</p>
       <p>Virksomheder, der opretter sig, får en konto med e-mail og adgangskode. Virksomhedens navn, CVR-nummer, by og opslag bliver gemt i vores database, så opslagene kan vises på siden. E-mailen bliver ikke vist. Sletter en virksomhed et opslag, forsvinder det med det samme.</p>
       <p>Anmeldelser er anonyme. Vi gemmer kun stjernerne, teksten og hvem du er, fx “Elev”. Der gemmes intet navn.</p>
       <p>Hjemmesiden bruger ingen cookies til sporing.</p>
@@ -1514,12 +1538,12 @@ a.feature h3::after { content: " →"; color: var(--muted); }
             <thead><tr><th scope="col">Navn</th><th scope="col">Udbyder</th><th scope="col">Hvad det bruges til</th><th scope="col">Type</th><th scope="col">Hvor længe</th></tr></thead>
             <tbody>
               <tr><td data-label="Navn"><code>fk-consent</code></td><td data-label="Udbyder">Fremtidskompasset</td><td data-label="Hvad det bruges til">Husker, om du har sagt ja eller nej til statistik-cookies.</td><td data-label="Type">Lokal lagring</td><td data-label="Hvor længe">6 måneder, så spørger vi igen</td></tr>
-              <tr><td data-label="Navn"><code>fk-profile</code></td><td data-label="Udbyder">Fremtidskompasset</td><td data-label="Hvad det bruges til">Din profil: navn, alder, interesser, fag, drømmejob, profilbillede og navnet på dit CV.</td><td data-label="Type">Lokal lagring</td><td data-label="Hvor længe">Til du sletter den, højst 12 måneder efter dit sidste besøg</td></tr>
-              <tr><td data-label="Navn"><code>fremtidskompasset</code></td><td data-label="Udbyder">Fremtidskompasset</td><td data-label="Hvad det bruges til">Selve CV-filen, hvis du har uploadet en.</td><td data-label="Type">IndexedDB</td><td data-label="Hvor længe">Til du fjerner den, højst 12 måneder efter dit sidste besøg</td></tr>
-              <tr><td data-label="Navn"><code>fk-favorites</code></td><td data-label="Udbyder">Fremtidskompasset</td><td data-label="Hvad det bruges til">De uddannelser og job, du har gemt som favoritter.</td><td data-label="Type">Lokal lagring</td><td data-label="Hvor længe">Til du sletter dem, højst 12 måneder efter dit sidste besøg</td></tr>
-              <tr><td data-label="Navn"><code>fk-last-visit</code></td><td data-label="Udbyder">Fremtidskompasset</td><td data-label="Hvad det bruges til">Husker, hvornår du sidst var på siden, så dine data kan slettes automatisk efter 12 måneder uden besøg.</td><td data-label="Type">Lokal lagring</td><td data-label="Hvor længe">Opdateres ved hvert besøg</td></tr>
-              <tr><td data-label="Navn"><code>fk-review-sent</code></td><td data-label="Udbyder">Fremtidskompasset</td><td data-label="Hvad det bruges til">Husker, at du har skrevet en anmeldelse, så vi kan vise en lille besked.</td><td data-label="Type">Lokal lagring</td><td data-label="Hvor længe">Højst 12 måneder efter dit sidste besøg</td></tr>
-              <tr><td data-label="Navn"><code>sb-…-auth-token</code></td><td data-label="Udbyder">Supabase (vores database)</td><td data-label="Hvad det bruges til">Holder en virksomhed logget ind. Sættes kun, hvis du logger ind under Virksomhed.</td><td data-label="Type">Lokal lagring</td><td data-label="Hvor længe">Til du logger ud</td></tr>
+              <tr><td data-label="Navn"><code>fk-profile</code></td><td data-label="Udbyder">Fremtidskompasset</td><td data-label="Hvad det bruges til">Din profil: navn, alder, interesser, fag, drømmejob, profilbillede og navnet på dit CV.</td><td data-label="Type">Lokal lagring</td><td data-label="Hvor længe">Til du sletter den, højst 6 måneder efter dit sidste besøg</td></tr>
+              <tr><td data-label="Navn"><code>fremtidskompasset</code></td><td data-label="Udbyder">Fremtidskompasset</td><td data-label="Hvad det bruges til">Selve CV-filen, hvis du har uploadet en.</td><td data-label="Type">IndexedDB</td><td data-label="Hvor længe">Til du fjerner den, højst 6 måneder efter dit sidste besøg</td></tr>
+              <tr><td data-label="Navn"><code>fk-favorites</code></td><td data-label="Udbyder">Fremtidskompasset</td><td data-label="Hvad det bruges til">De uddannelser og job, du har gemt som favoritter.</td><td data-label="Type">Lokal lagring</td><td data-label="Hvor længe">Til du sletter dem, højst 6 måneder efter dit sidste besøg</td></tr>
+              <tr><td data-label="Navn"><code>fk-last-visit</code></td><td data-label="Udbyder">Fremtidskompasset</td><td data-label="Hvad det bruges til">Husker, hvornår du sidst var på siden, så dine data kan slettes automatisk efter 6 måneder uden besøg.</td><td data-label="Type">Lokal lagring</td><td data-label="Hvor længe">Opdateres ved hvert besøg</td></tr>
+              <tr><td data-label="Navn"><code>fk-review-sent</code></td><td data-label="Udbyder">Fremtidskompasset</td><td data-label="Hvad det bruges til">Husker, at du har skrevet en anmeldelse, så vi kan vise en lille besked.</td><td data-label="Type">Lokal lagring</td><td data-label="Hvor længe">Højst 6 måneder efter dit sidste besøg</td></tr>
+              <tr><td data-label="Navn"><code>sb-…-auth-token</code></td><td data-label="Udbyder">Supabase (vores database)</td><td data-label="Hvad det bruges til">Holder dig logget ind, hvis du har en bruger eller en virksomhedskonto. Sættes kun, når du logger ind.</td><td data-label="Type">Lokal lagring</td><td data-label="Hvor længe">Til du logger ud</td></tr>
               <tr><td data-label="Navn"><code>__cf_bm</code></td><td data-label="Udbyder">Cloudflare for Supabase</td><td data-label="Hvad det bruges til">Sikkerhedscookie, der skelner mennesker fra robotter. Indeholder ingen oplysninger om, hvem du er.</td><td data-label="Type">Cookie (tredjepart)</td><td data-label="Hvor længe">30 minutter</td></tr>
             </tbody>
           </table>
@@ -1554,6 +1578,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
           <li>Ingen statistik uden dit samtykke, og ingen Google Analytics.</li>
           <li>Ingen annoncer, Meta Pixel eller anden sporing på tværs af hjemmesider.</li>
           <li>AI-chatten sætter ingen cookies. Den kører gennem vores egen server.</li>
+          <li>Når du betaler, sker det på Stripes egen side. Stripe sætter sine egne, nødvendige cookies dér for at gennemføre betalingen sikkert. Vi sætter ingen betalingscookies på vores side.</li>
           <li>Ingen skrifttyper eller andet, der hentes fra Google. Skrifttyperne ligger på vores egen side.</li>
         </ul>
 
@@ -1561,7 +1586,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
         <p>Begynder vi at bruge andre cookies end dem ovenfor, fx til markedsføring, spørger vi dig først. Det sker i samme slags banner, hvor “Accepter” og “Afvis” er lige store og lige synlige, og hvor alt andet end det nødvendige er slået fra, indtil du selv siger ja. Du kan altid trække dit samtykke tilbage under “Cookie-indstillinger” nederst på siden.</p>
 
         <h3>Sådan sletter du data</h3>
-        <p>Data fra en browser, der ikke har besøgt siden i 12 måneder, sletter siden selv. Du kan også slette alt med det samme under <a href="#mine-data">Mine data</a> på GDPR-siden, eller du kan slette alt, hvad Fremtidskompasset har gemt, ved at rydde data for siden i din browsers indstillinger, fx under “Privatliv og sikkerhed”. Din profil, dit CV og dine favoritter forsvinder så, og vi kan ikke gendanne dem, fordi vi aldrig har haft en kopi.</p>
+        <p>Data fra en browser, der ikke har besøgt siden i 6 måneder, sletter siden selv. Du kan også slette alt med det samme under <a href="#mine-data">Mine data</a> på GDPR-siden, eller du kan slette alt, hvad Fremtidskompasset har gemt, ved at rydde data for siden i din browsers indstillinger, fx under “Privatliv og sikkerhed”. Din profil, dit CV og dine favoritter forsvinder så, og vi kan ikke gendanne dem, fordi vi aldrig har haft en kopi.</p>
 
         <h3>Spørgsmål</h3>
         <p>Skriv til os på <a data-legal-email href="#"></a>. Læs også, hvordan vi behandler personoplysninger, under <a href="#gdpr">GDPR</a>.</p>
@@ -1662,9 +1687,9 @@ a.feature h3::after { content: " →"; color: var(--muted); }
         <div class="legal-simple">
           <h3>Kort fortalt</h3>
           <ul>
-            <li>Du kan bruge hele siden uden at oprette dig.</li>
+            <li>Du kan kigge gratis rundt uden at oprette dig. Fuld adgang kræver en bruger med kun din e-mail.</li>
             <li>Din profil, dit CV og dine favoritter bliver kun gemt på din egen telefon eller computer. Vi kan ikke se dem.</li>
-            <li>Har du ikke været inde i 12 måneder, sletter siden dem selv.</li>
+            <li>Har du ikke været inde i 6 måneder, sletter siden dem selv.</li>
             <li>Vi spørger aldrig om dit CPR-nummer.</li>
             <li>Det, du skriver til AI’en, gemmer vi ikke.</li>
             <li>Din skole eller vejleder kan ikke se, hvad du laver her.</li>
@@ -1685,23 +1710,27 @@ a.feature h3::after { content: " →"; color: var(--muted); }
         <h4>3. Når du skriver med AI-guiden eller AI-vejlederen</h4>
         <p>Dine beskeder, og resultatet af personlighedstesten, hvis du vælger at snakke om det, sendes gennem vores server til Anthropic, som laver svaret. Vi gemmer ikke samtalerne. Anthropic bruger dem ikke til at træne AI-modeller og opbevarer dem kun kortvarigt til drift og forebyggelse af misbrug.<br><span class="legal-basis">Grundlag: at levere den tjeneste, du beder om (GDPR art. 6, stk. 1, litra b og f).</span></p>
 
-        <h4>4. Virksomhedskonti og jobopslag</h4>
-        <p>Når en virksomhed opretter sig, gemmer vi e-mail, adgangskode (krypteret, så heller ikke vi kan læse den), virksomhedens navn, CVR-nummer, by og beskrivelse samt de jobopslag, virksomheden laver. Står der en kontaktperson i et opslag, er det virksomheden, der har valgt at vise den. E-mailen til login bliver aldrig vist på siden.<br><span class="legal-basis">Grundlag: at levere tjenesten efter brugervilkårene (GDPR art. 6, stk. 1, litra b).</span><br><span class="legal-basis">Opbevaring: så længe kontoen findes. Et opslag slettes med det samme, når virksomheden sletter det. Ønsker I hele kontoen slettet, så skriv til os, så sker det inden for 30 dage.</span></p>
+        <h4>4. Din bruger og betaling</h4>
+        <p>Opretter du en bruger for at få fuld adgang, gemmer vi din e-mail, din adgangskode (krypteret, så heller ikke vi kan læse den), hvornår du sidst var aktiv, og om du har adgang gennem en skolelicens eller et abonnement. Din profil, dit CV og dine favoritter bliver stadig kun i din browser.<br><span class="legal-basis">Grundlag: at levere den tjeneste, du har valgt (GDPR art. 6, stk. 1, litra b).</span></p>
+        <p>Betaler du for et abonnement, foregår betalingen hos Stripe. Vi ser aldrig dit kortnummer. Vi får kun at vide, om abonnementet er aktivt, og hvornår næste betaling er. Efter bogføringsloven skal kvitteringer og oplysninger om betalinger gemmes i 5 år. Det gælder også, selvom kontoen ellers slettes efter 6 måneder.<br><span class="legal-basis">Grundlag: aftalen og vores pligt efter bogføringsloven (GDPR art. 6, stk. 1, litra b og c).</span></p>
+
+        <h4>5. Virksomhedskonti og jobopslag</h4>
+        <p>Når en virksomhed opretter sig, gemmer vi e-mail, adgangskode (krypteret, så heller ikke vi kan læse den), virksomhedens navn, CVR-nummer, by og beskrivelse samt de jobopslag, virksomheden laver. Står der en kontaktperson i et opslag, er det virksomheden, der har valgt at vise den. E-mailen til login bliver aldrig vist på siden.<br><span class="legal-basis">Grundlag: at levere tjenesten efter brugervilkårene (GDPR art. 6, stk. 1, litra b).</span><br><span class="legal-basis">Opbevaring: så længe kontoen findes. Et opslag slettes med det samme, når virksomheden sletter det. Ønsker I hele kontoen slettet, så skriv til os, så sker det inden for 30 dage. Har kontoen ikke været brugt i 6 måneder, slettes den automatisk med alle opslag.</span></p>
         <p>Søger du et job, sker det direkte hos virksomheden, fx på e-mail. Virksomheden er selv ansvarlig for at behandle din ansøgning efter reglerne.</p>
 
-        <h4>5. Skoler og kommuner</h4>
-        <p>Når en skole eller kommune bruger Fremtidskompasset i uddannelsesvejledningen, indgår vi en databehandleraftale med dem. Skolens brug sker som led i dens vejledningsopgave (GDPR art. 6, stk. 1, litra e). Skolen og vejlederne kan ikke se elevernes profiler, CV’er eller AI-samtaler. Åbner vi en dag for, at en vejleder kan se noget, sker det kun, hvis eleven selv giver sit samtykke i et særskilt felt, og samtykket kan altid trækkes tilbage. Ophører en skoleaftale, sletter vi de oplysninger, vi har fået fra skolen.</p>
+        <h4>6. Skoler og kommuner</h4>
+        <p>Når en skole eller kommune bruger Fremtidskompasset i uddannelsesvejledningen, indgår vi en databehandleraftale med dem. Skolens brug sker som led i dens vejledningsopgave (GDPR art. 6, stk. 1, litra e). Skolen får en licenskode, som eleverne bruger, når de opretter sig. Skolen kan se, hvor mange elever der bruger licensen, men ikke hvem, og hverken skolen eller vejlederne kan se elevernes profiler, CV’er eller AI-samtaler. Åbner vi en dag for, at en vejleder kan se noget, sker det kun, hvis eleven selv giver sit samtykke i et særskilt felt, og samtykket kan altid trækkes tilbage. Ophører en skoleaftale, sletter vi de oplysninger, vi har fået fra skolen.</p>
 
-        <h4>6. Anmeldelser</h4>
+        <h4>7. Anmeldelser</h4>
         <p>Anmeldelser er anonyme. Vi gemmer kun antal stjerner, din tekst, hvem du er (fx “Elev”) og datoen. Skriv venligst ikke navne eller andre personoplysninger i teksten. Gør du det alligevel, afviser vi anmeldelsen.<br><span class="legal-basis">Grundlag: vores legitime interesse i at vise ærlige erfaringer med siden (GDPR art. 6, stk. 1, litra f).</span></p>
 
-        <h4>7. Billeder af personer</h4>
+        <h4>8. Billeder af personer</h4>
         <p>Vi bruger kun billeder af personer, fx elever på sociale medier eller fra uddannelsesmesser, når personen har sagt ja. Er personen under 15 år, skal en forælder også sige ja. Samtykket kan altid trækkes tilbage, og så fjerner vi billedet.</p>
 
-        <h4>8. Statistik (kun med dit samtykke)</h4>
+        <h4>9. Statistik (kun med dit samtykke)</h4>
         <p>Siger du ja til statistik-cookies, registrerer Microsoft Clarity, hvordan du bruger siden: klik, scroll, hvilke sider du ser, din type af enhed og browser og en forkortet IP-adresse. Det, du skriver, din profil, dit CV, AI-chatten, personlighedstesten og din konto bliver skjult. Vi bruger det kun til at forbedre siden, aldrig til reklamer. Microsoft opbevarer data efter sine egne regler for Clarity.<br><span class="legal-basis">Grundlag: dit samtykke (GDPR art. 6, stk. 1, litra a). Du kan trække det tilbage når som helst under “Cookie-indstillinger” nederst på siden.</span></p>
 
-        <h4>9. Nyhedsbreve</h4>
+        <h4>10. Nyhedsbreve</h4>
         <p>Vi sender ikke nyhedsbreve. Gør vi det en dag, sker det kun, hvis du selv har sat flueben i et særskilt felt, og du kan altid framelde dig.</p>
 
         <h3>Vores databehandlere</h3>
@@ -1711,8 +1740,9 @@ a.feature h3::after { content: " →"; color: var(--muted); }
             <thead><tr><th scope="col">Leverandør</th><th scope="col">Hvad de gør</th><th scope="col">Hvor</th></tr></thead>
             <tbody>
               <tr><td data-label="Leverandør">GitHub (Microsoft)</td><td data-label="Hvad de gør">Hosting af hjemmesiden</td><td data-label="Hvor">USA</td></tr>
-              <tr><td data-label="Leverandør">Supabase</td><td data-label="Hvad de gør">Database til virksomhedskonti, jobopslag og anmeldelser</td><td data-label="Hvor">Servere i EU</td></tr>
+              <tr><td data-label="Leverandør">Supabase</td><td data-label="Hvad de gør">Database til brugere, virksomhedskonti, licenser, jobopslag og anmeldelser</td><td data-label="Hvor">Servere i EU</td></tr>
               <tr><td data-label="Leverandør">Expo (650 Industries)</td><td data-label="Hvad de gør">Server, der videresender AI-beskeder</td><td data-label="Hvor">USA</td></tr>
+              <tr><td data-label="Leverandør">Stripe</td><td data-label="Hvad de gør">Betaling af abonnementer, kvitteringer og opsigelse</td><td data-label="Hvor">EU og USA</td></tr>
               <tr><td data-label="Leverandør">Microsoft (Clarity)</td><td data-label="Hvad de gør">Statistik over, hvordan siden bruges, kun med samtykke</td><td data-label="Hvor">USA</td></tr>
               <tr><td data-label="Leverandør">Anthropic</td><td data-label="Hvad de gør">AI-modellen bag AI-guiden og AI-vejlederen</td><td data-label="Hvor">USA</td></tr>
             </tbody>
@@ -1725,10 +1755,11 @@ a.feature h3::after { content: " →"; color: var(--muted); }
           <table class="legal-table">
             <thead><tr><th scope="col">Oplysning</th><th scope="col">Hvor længe</th></tr></thead>
             <tbody>
-              <tr><td data-label="Oplysning">Profil, CV og favoritter</td><td data-label="Hvor længe">I din browser, til du sletter dem. Slettes automatisk efter 12 måneder uden besøg.</td></tr>
+              <tr><td data-label="Oplysning">Profil, CV og favoritter</td><td data-label="Hvor længe">I din browser, til du sletter dem. Slettes automatisk efter 6 måneder uden besøg.</td></tr>
               <tr><td data-label="Oplysning">AI-samtaler</td><td data-label="Hvor længe">Gemmes ikke hos os. Hos Anthropic kun kortvarigt til drift og misbrugsforebyggelse.</td></tr>
-              <tr><td data-label="Oplysning">Virksomhedskonti</td><td data-label="Hvor længe">Så længe kontoen findes. Slettes senest 30 dage efter, at virksomheden beder om det.</td></tr>
-              <tr><td data-label="Oplysning">Jobopslag</td><td data-label="Hvor længe">Vises til ansøgningsfristen. Slettes, når virksomheden sletter dem eller kontoen.</td></tr>
+              <tr><td data-label="Oplysning">Brugere og virksomhedskonti</td><td data-label="Hvor længe">Slettes automatisk efter 6 måneder uden aktivitet, eller senest 30 dage efter, at du beder om det. Konti med et aktivt abonnement slettes ikke, før abonnementet er opsagt.</td></tr>
+              <tr><td data-label="Oplysning">Betalinger og kvitteringer</td><td data-label="Hvor længe">5 år hos Stripe, som bogføringsloven kræver.</td></tr>
+              <tr><td data-label="Oplysning">Jobopslag</td><td data-label="Hvor længe">Vises til ansøgningsfristen. Slettes 6 måneder efter fristen (eller efter oprettelsen, hvis der ikke er en frist), eller før, hvis virksomheden sletter dem.</td></tr>
               <tr><td data-label="Oplysning">Anmeldelser</td><td data-label="Hvor længe">Så længe de vises på siden.</td></tr>
               <tr><td data-label="Oplysning">Oplysninger fra skoler</td><td data-label="Hvor længe">Slettes, når aftalen med skolen eller kommunen ophører.</td></tr>
               <tr><td data-label="Oplysning">IP-adresser i serverlog</td><td data-label="Hvor længe">Efter vores hostingudbyders sikkerhedsregler.</td></tr>
@@ -1761,11 +1792,11 @@ a.feature h3::after { content: " →"; color: var(--muted); }
           </div>
           <div class="my-data-view" id="my-data-view" data-clarity-mask="true" hidden></div>
           <p class="small muted" id="my-data-status" role="status"></p>
-          <p class="small muted">Har du en virksomhedskonto og vil have en kopi af eller slette kontoen, så skriv til <a data-legal-email href="#"></a>.</p>
+          <p class="small muted">Har du en bruger, kan du selv slette den under <a href="#konto">Profil</a>. Vil du have en kopi af, hvad vi har gemt om din bruger eller din virksomhedskonto, så skriv til <a data-legal-email href="#"></a>.</p>
         </div>
 
         <h3>Børn og unge</h3>
-        <p>Fremtidskompasset er lavet til unge og kan bruges uden konto. Da profil og CV kun gemmes i din egen browser, får vi ikke oplysninger som dit navn eller din alder. Vi beder ikke unge om samtykke til noget. Tilbyder vi en dag noget, der kræver samtykke, fx et nyhedsbrev, skal en forælder give lov, hvis du er under 15 år. Er du under 15 år, så tal gerne med en voksen, før du skriver personlige ting i AI-chatten.</p>
+        <p>Fremtidskompasset er lavet til unge. Har du en bruger, kender vi kun din e-mail. Da profil og CV kun gemmes i din egen browser, får vi ikke oplysninger som dit navn eller din alder. Vi beder ikke unge om samtykke til noget, og er du under 18 år, skal en forælder betale for et abonnement. Tilbyder vi en dag noget, der kræver samtykke, fx et nyhedsbrev, skal en forælder give lov, hvis du er under 15 år. Er du under 15 år, så tal gerne med en voksen, før du skriver personlige ting i AI-chatten.</p>
 
         <h3>Klage</h3>
         <p>Er du utilfreds med, hvordan vi behandler dine oplysninger, så kontakt os først, så finder vi en løsning. Du kan også klage til Datatilsynet, Carl Jacobsens Vej 35, 2500 Valby, telefon 33 19 32 00.</p>
@@ -1786,10 +1817,11 @@ a.feature h3::after { content: " →"; color: var(--muted); }
       </header>
       <div class="legal-body">
         <h3>1. Om tjenesten</h3>
-        <p>Fremtidskompasset er en gratis tjeneste, der hjælper unge med at finde uddannelser, job, praktik og lærepladser. Den består af hjemmesiden og appen. Tjenesten drives af <span data-legal-name>Fremtidskompasset</span><span data-legal-cvr-inline></span>.</p>
+        <p>Fremtidskompasset er en tjeneste, der hjælper unge med at finde uddannelser, job, praktik og lærepladser. Den består af hjemmesiden og appen. Tjenesten drives af <span data-legal-name>Fremtidskompasset</span><span data-legal-cvr-inline></span>.</p>
 
         <h3>2. Hvem kan bruge tjenesten</h3>
-        <p>Alle kan bruge Fremtidskompasset uden at oprette en konto. Kun virksomheder kan oprette en konto, og den, der opretter den, skal være myndig og have lov til at handle på virksomhedens vegne.</p>
+        <p>Alle kan kigge gratis rundt: udforske uddannelser, søge, bruge ordbogen og se job, løn og ledige stillinger. Fuld adgang, som omfatter AI-guiden, AI-vejlederen, personlighedstesten, profil med CV og forslag samt favoritter, kræver en bruger og enten et abonnement eller en licens fra din skole. Din bruger er personlig og må ikke deles med andre.</p>
+        <p>Virksomheder opretter deres egen konto. Den, der opretter den, skal være myndig og have lov til at handle på virksomhedens vegne.</p>
 
         <h3>3. Oplysninger om uddannelser, job og løn</h3>
         <p>Vi gør os umage for, at alt er korrekt og opdateret, men oplysningerne er vejledende. Adgangskrav, snit, frister og løn ændrer sig, og der kan være fejl. Tjek altid de gældende regler hos uddannelsesstedet, før du søger. Lønoversigten bygger på tal fra Danmarks Statistik og viser gennemsnit, ikke hvad du selv vil tjene.</p>
@@ -1815,7 +1847,15 @@ a.feature h3::after { content: " →"; color: var(--muted); }
         <p>Anmeldelser skal bygge på din egen, ærlige erfaring med Fremtidskompasset. Det er ikke tilladt at skrive anmeldelser mod betaling eller andre fordele, at skrive om andre personer eller at skrive noget krænkende. Vi godkender også kritiske anmeldelser, så længe de er ægte og saglige, og vi afviser anmeldelser, der bryder reglerne.</p>
 
         <h3>8. Pris og betaling</h3>
-        <p>Fremtidskompasset er gratis for unge. Indfører vi en dag betalte abonnementer, får du prisen at vide, før du køber, og du har 14 dages fortrydelsesret, når du køber online. Er du under 18 år, skal en forælder godkende købet.</p>
+        <ul>
+          <li><b>Pris:</b> fuld adgang koster 19 kr. om måneden inkl. moms. Prisen trækkes automatisk hver måned, til du opsiger abonnementet.</li>
+          <li><b>Betaling</b> sker sikkert hos vores betalingsudbyder Stripe med kort eller MobilePay. Du får en kvittering på e-mail.</li>
+          <li><b>Opsigelse:</b> du kan opsige når som helst under Profil. Du har adgang resten af den måned, du har betalt for, og betaler ikke mere.</li>
+          <li><b>Fortrydelsesret:</b> du har 14 dages fortrydelsesret fra købet. Fortryder du, så skriv til os, så får du pengene tilbage.</li>
+          <li><b>Under 18 år:</b> er du under 18, skal en forælder godkende og betale for abonnementet.</li>
+          <li><b>Prisændringer</b> får du besked om på e-mail mindst 30 dage før, og du kan altid opsige inden.</li>
+          <li><b>Skolelicens:</b> elever på en skole med licens får fuld adgang gratis med skolens kode, så længe licensen gælder. Pris og vilkår for licensen aftales direkte med skolen eller kommunen.</li>
+        </ul>
 
         <h3>9. Markedsføring</h3>
         <ul>
@@ -1830,10 +1870,10 @@ a.feature h3::after { content: " →"; color: var(--muted); }
         <p>Tekster, design, kode og logo på Fremtidskompasset tilhører os eller vores samarbejdspartnere og må ikke kopieres til andre formål uden tilladelse. Partnernes navne og logoer vises efter aftale med dem. Når en virksomhed slår et opslag op, giver den os lov til at vise det på hjemmesiden og i appen. Indhold, som udelukkende er lavet af AI, har som udgangspunkt ikke ophavsret, men vi står altid inde for det, vi offentliggør, og vi kopierer ikke andres værker eller udseende.</p>
 
         <h3>11. Ansvar</h3>
-        <p>Tjenesten er gratis og leveres, som den er. Vi kan ikke garantere, at den altid virker eller er fejlfri, og vi kan ændre eller lukke funktioner. Vi er ikke ansvarlige for beslutninger, du træffer på baggrund af oplysningerne, for indholdet af virksomhedernes opslag eller for forholdet mellem en ansøger og en virksomhed. Ansvarsbegrænsningen gælder ikke, hvor dansk lov ikke tillader det, og den begrænser ikke dine rettigheder som forbruger.</p>
+        <p>Tjenesten leveres, som den er. Vi kan ikke garantere, at den altid virker eller er fejlfri, og vi kan ændre eller lukke funktioner. Vi er ikke ansvarlige for beslutninger, du træffer på baggrund af oplysningerne, for indholdet af virksomhedernes opslag eller for forholdet mellem en ansøger og en virksomhed. Ansvarsbegrænsningen gælder ikke, hvor dansk lov ikke tillader det, og den begrænser ikke dine rettigheder som forbruger.</p>
 
         <h3>12. Ændringer af vilkårene</h3>
-        <p>Vi kan ændre vilkårene. Væsentlige ændringer for virksomheder med en konto giver vi besked om på e-mail. Datoen øverst viser, hvornår vilkårene sidst er ændret.</p>
+        <p>Vi kan ændre vilkårene. Væsentlige ændringer giver vi brugere og virksomheder med en konto besked om på e-mail. Datoen øverst viser, hvornår vilkårene sidst er ændret.</p>
 
         <h3>13. Klager, lovvalg og tvister</h3>
         <p>Er du utilfreds, så skriv til os først, så finder vi en løsning. Handler klagen om personoplysninger, kan du klage til Datatilsynet. Handler den om et køb, kan du klage til Forbrugerklagenævnet. Vilkårene følger dansk ret, og en tvist afgøres ved de danske domstole.</p>
@@ -1870,12 +1910,13 @@ a.feature h3::after { content: " →"; color: var(--muted); }
   </div>
 </footer>
 
-<script src="consent.js?v=202612041446"></script>
-<script src="engine.js?v=202612041446"></script>
-<script src="supabase.js?v=202612041446"></script>
-<script src="company.js?v=202612041446"></script>
-<script src="reviews.js?v=202612041446"></script>
-<script src="partners.js?v=202612041446"></script>
-<script src="site.js?v=202612041446"></script>
+<script src="consent.js?v=202612041500"></script>
+<script src="engine.js?v=202612041500"></script>
+<script src="supabase.js?v=202612041500"></script>
+<script src="company.js?v=202612041500"></script>
+<script src="account.js?v=202612041500"></script>
+<script src="reviews.js?v=202612041500"></script>
+<script src="partners.js?v=202612041500"></script>
+<script src="site.js?v=202612041500"></script>
 </body>
 </html>
