@@ -72,6 +72,24 @@
   const words = (query) => F.normalize(query).split(/\s+/).filter(Boolean);
   const scrollBehavior = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 
+  // ---------------------------------------------------------------- Who runs the site
+  // Shown on the legal pages (GDPR, Cookies, EU AI Act, Brugervilkår). Fill in cvr and address
+  // here, and they appear everywhere they are needed.
+  const LegalOwner = {
+    name: 'Fremtidskompasset',
+    cvr: '',
+    address: '',
+    email: 'tobiasld@live.dk',
+  };
+  document.querySelectorAll('[data-legal-name]').forEach((el) => { el.textContent = LegalOwner.name; });
+  document.querySelectorAll('[data-legal-cvr]').forEach((el) => { el.textContent = LegalOwner.cvr ? `CVR-nr. ${LegalOwner.cvr}` : ''; });
+  document.querySelectorAll('[data-legal-cvr-inline]').forEach((el) => { el.textContent = LegalOwner.cvr ? ` (CVR-nr. ${LegalOwner.cvr})` : ''; });
+  document.querySelectorAll('[data-legal-address]').forEach((el) => { el.textContent = LegalOwner.address; });
+  document.querySelectorAll('[data-legal-email]').forEach((el) => {
+    el.textContent = LegalOwner.email;
+    el.href = `mailto:${LegalOwner.email}`;
+  });
+
   // ---------------------------------------------------------------- Pages
   // The site is split into pages: only one is shown at a time, and the bar at the top stays.
   // Every section says which page it belongs to (data-page). The address ends in #<id>, so
@@ -89,6 +107,10 @@
     virksomhed: 'Virksomhed',
     favoritter: 'Favoritter',
     om: 'Om Fremtidskompasset',
+    cookies: 'Cookies',
+    'ai-act': 'EU AI Act',
+    gdpr: 'Privatlivspolitik (GDPR)',
+    vilkaar: 'Brugervilkår',
   };
   const pageParts = [...document.querySelectorAll('[data-page]')];
   let currentPage = null;
@@ -117,6 +139,10 @@
       // The front page is reached with the logo, so nothing in the bar is marked there.
       const on = page !== 'forside' && resolve(link.getAttribute('href').slice(1)).page === page;
       if (on) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('.footer-legal a').forEach((link) => {
+      if (link.getAttribute('href') === `#${page}`) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
     document.querySelectorAll('.menu-group').forEach((group) => {

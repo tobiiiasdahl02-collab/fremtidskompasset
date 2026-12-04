@@ -212,7 +212,7 @@
         </div>
         ${field('c-email', 'E-mail', '<input id="c-email" name="email" type="email" autocomplete="email" required>', 'Bruges til at logge ind. Den bliver ikke vist på siden.')}
         ${field('c-password', 'Adgangskode', '<input id="c-password" name="password" type="password" autocomplete="new-password" minlength="8" required>', 'Mindst 8 tegn')}
-        <label class="check"><input type="checkbox" name="terms" required> Vi slår kun rigtige stillinger op, og vi er indforstået med, at opslag bliver tjekket, før de vises.</label>
+        <label class="check"><input type="checkbox" name="terms" required> Vi slår kun rigtige stillinger op, accepterer <a href="#vilkaar">brugervilkårene</a> og er indforstået med, at opslag bliver tjekket, før de vises.</label>
         <button class="btn btn-primary" type="submit">Opret virksomhed</button></form>`;
     }
     return `${tabs}<form class="company-form" data-company-form="login" novalidate>${notice('login')}

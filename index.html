@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fremtidskompasset</title>
 <meta name="description" content="Fremtidskompasset samler uddannelser, job, praktik og lærepladser ét sted, med krav, snit, forslag og AI-vejledning.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Layout: an evening-sky hero with the app itself in a phone, then the app's own four level colours carry the sections.
    Every section works like the app: the data and logic come from engine.js, built from the app's code. */
@@ -645,6 +643,38 @@ footer { border-top: 1px solid var(--line); padding-block: 36px; font-size: 15px
 @media (max-width: 860px) { .partner-frame { max-width: 320px; } }
 .company-side { display: grid; gap: 32px; align-content: start; }
 @media (max-width: 900px) { .company-side .partner-show-small { display: none; } }
+
+/* Legal pages: Cookies, EU AI Act, GDPR and Brugervilkår. A narrow column that is easy to read. */
+.legal-wrap { max-width: 800px; }
+.legal-head { display: grid; gap: 10px; padding-bottom: 28px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+.legal-head h2 { margin: 0; font-family: var(--font-display); font-size: clamp(32px, 5vw, 46px); line-height: 1.1; letter-spacing: -0.01em; }
+.legal-updated { font-size: 14px; color: var(--muted); }
+.lead-sm { font-size: 18px; color: var(--ink); }
+.legal-body { display: grid; gap: 12px; font-size: 16.5px; line-height: 1.65; }
+.legal-body h3 { margin: 26px 0 0; font-family: var(--font-display); font-size: 22px; line-height: 1.3; }
+.legal-body h4 { margin: 12px 0 0; font-size: 17px; }
+.legal-body ul { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.legal-body a { color: var(--action); }
+.legal-basis { display: inline-block; margin-top: 6px; font-size: 14.5px; color: var(--muted); }
+.legal-owner { display: grid; gap: 2px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.legal-owner span:empty { display: none; }
+.legal-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.legal-table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
+.legal-table th, .legal-table td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+.legal-table tr:last-child td { border-bottom: 0; }
+.legal-table th { font-weight: 700; background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.legal-table code { font-size: 13.5px; white-space: nowrap; }
+@media (max-width: 640px) {
+  .legal-table thead { display: none; }
+  .legal-table tr { display: grid; gap: 2px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .legal-table tr:last-child { border-bottom: 0; }
+  .legal-table td { padding: 0; border: 0; }
+  .legal-table td:first-child { font-weight: 700; }
+  .legal-table td:nth-child(n+3)::before { content: attr(data-label) ": "; color: var(--muted); }
+}
+.footer-legal { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+.footer-legal a { padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; color: var(--muted); font-size: 14px; }
+.footer-legal a:hover, .footer-legal a[aria-current="page"] { color: var(--ink); border-color: var(--ink); }
 /* Reviews */
 .hero-rating {
   display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 6px 14px 6px 10px; width: fit-content; justify-self: start; align-self: start;
@@ -1292,7 +1322,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
           <div class="hp" aria-hidden="true"><label for="r-website">Lad dette felt være tomt</label><input id="r-website" tabindex="-1" autocomplete="off"></div>
           <div id="review-message"></div>
           <button class="btn btn-primary" type="submit">Send anmeldelse</button>
-          <p class="small muted">Anmeldelsen er anonym. Vi viser kun, hvem du er, fx “Elev”, aldrig dit navn. Skriv ikke navne eller andre personlige oplysninger i teksten.</p>
+          <p class="small muted">Anmeldelsen er anonym. Vi viser kun, hvem du er, fx “Elev”, aldrig dit navn. Skriv ikke navne eller andre personlige oplysninger i teksten. Se <a href="#vilkaar">reglerne for anmeldelser</a>.</p>
         </form>
       </div>
     </div>
@@ -1429,6 +1459,236 @@ a.feature h3::after { content: " →"; color: var(--muted); }
       <p>Virksomheder, der opretter sig, får en konto med e-mail og adgangskode. Virksomhedens navn, CVR-nummer, by og opslag bliver gemt i vores database, så opslagene kan vises på siden. E-mailen bliver ikke vist. Sletter en virksomhed et opslag, forsvinder det med det samme.</p>
       <p>Anmeldelser er anonyme. Vi gemmer kun stjernerne, teksten og hvem du er, fx “Elev”. Der gemmes intet navn.</p>
       <p>Hjemmesiden bruger ingen cookies til sporing.</p>
+      <p>Læs hele <a href="#gdpr">privatlivspolitikken</a>, og se hvad vi gemmer under <a href="#cookies">Cookies</a>.</p>
+    </div>
+  </section>
+
+  <section id="cookies" data-page="cookies" class="legal">
+    <div class="wrap legal-wrap">
+      <header class="legal-head">
+        <p class="eyebrow">Cookies</p>
+        <h2>Cookies og lokal lagring</h2>
+        <p class="legal-updated">Senest opdateret 4. december 2026</p>
+        <p class="lead-sm">Fremtidskompasset bruger ingen cookies til statistik, markedsføring eller sporing. Vi gemmer kun det, der skal til for, at siden virker, og det meste bliver aldrig sendt til os.</p>
+      </header>
+      <div class="legal-body">
+        <h3>Hvad er cookies og lokal lagring?</h3>
+        <p>En cookie er en lille tekstfil, som en hjemmeside gemmer i din browser. Lokal lagring (localStorage og IndexedDB) virker på samme måde, men data bliver i din browser og sendes ikke automatisk med til en server. Reglerne for cookies gælder for begge dele.</p>
+
+        <h3>Det gemmer vi i din browser</h3>
+        <p>Alt nedenfor er nødvendigt for de funktioner, du selv vælger at bruge. Derfor kræver det ikke dit samtykke efter cookiereglerne, og derfor viser vi ikke et cookiebanner.</p>
+        <div class="legal-table-wrap">
+          <table class="legal-table">
+            <thead><tr><th scope="col">Navn</th><th scope="col">Hvad det bruges til</th><th scope="col">Type</th><th scope="col">Hvor længe</th></tr></thead>
+            <tbody>
+              <tr><td data-label="Navn"><code>fk-profile</code></td><td data-label="Hvad det bruges til">Din profil: navn, alder, interesser, fag, drømmejob, profilbillede og navnet på dit CV.</td><td data-label="Type">Lokal lagring</td><td data-label="Hvor længe">Til du sletter den</td></tr>
+              <tr><td data-label="Navn"><code>fremtidskompasset</code></td><td data-label="Hvad det bruges til">Selve CV-filen, hvis du har uploadet en.</td><td data-label="Type">IndexedDB</td><td data-label="Hvor længe">Til du fjerner den</td></tr>
+              <tr><td data-label="Navn"><code>fk-favorites</code></td><td data-label="Hvad det bruges til">De uddannelser og job, du har gemt som favoritter.</td><td data-label="Type">Lokal lagring</td><td data-label="Hvor længe">Til du sletter dem</td></tr>
+              <tr><td data-label="Navn"><code>fk-review-sent</code></td><td data-label="Hvad det bruges til">Husker, at du har skrevet en anmeldelse, så vi kan vise en lille besked.</td><td data-label="Type">Lokal lagring</td><td data-label="Hvor længe">Til du rydder browseren</td></tr>
+              <tr><td data-label="Navn"><code>sb-…-auth-token</code></td><td data-label="Hvad det bruges til">Holder en virksomhed logget ind. Sættes kun, hvis du logger ind under Virksomhed.</td><td data-label="Type">Lokal lagring</td><td data-label="Hvor længe">Til du logger ud</td></tr>
+              <tr><td data-label="Navn"><code>__cf_bm</code></td><td data-label="Hvad det bruges til">Sikkerhedscookie, som vores databaseleverandør Supabase sætter via Cloudflare for at skelne mennesker fra robotter. Indeholder ingen oplysninger om, hvem du er.</td><td data-label="Type">Cookie (tredjepart)</td><td data-label="Hvor længe">30 minutter</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Det bruger vi ikke</h3>
+        <ul>
+          <li>Ingen statistik- eller analyseværktøjer som fx Google Analytics.</li>
+          <li>Ingen annoncer, pixels eller sporing på tværs af hjemmesider.</li>
+          <li>Ingen skrifttyper eller andet, der hentes fra Google. Skrifttyperne ligger på vores egen side.</li>
+        </ul>
+
+        <h3>Sådan sletter du data</h3>
+        <p>Du kan altid slette alt, hvad Fremtidskompasset har gemt, ved at rydde data for siden i din browsers indstillinger, fx under “Privatliv og sikkerhed”. Din profil, dit CV og dine favoritter forsvinder så, og vi kan ikke gendanne dem, fordi vi aldrig har haft en kopi.</p>
+
+        <h3>Spørgsmål</h3>
+        <p>Skriv til os på <a data-legal-email href="#"></a>. Læs også, hvordan vi behandler personoplysninger, under <a href="#gdpr">GDPR</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="ai-act" data-page="ai-act" class="legal">
+    <div class="wrap legal-wrap">
+      <header class="legal-head">
+        <p class="eyebrow">EU AI Act</p>
+        <h2>Sådan bruger vi kunstig intelligens</h2>
+        <p class="legal-updated">Senest opdateret 4. december 2026</p>
+        <p class="lead-sm">EU’s forordning om kunstig intelligens (AI-forordningen, forordning (EU) 2024/1689) stiller krav om åbenhed, når man bruger AI. Her kan du læse, hvor vi bruger AI, hvor vi ikke gør, og hvad du skal være opmærksom på.</p>
+      </header>
+      <div class="legal-body">
+        <h3>Hvor bruger vi AI?</h3>
+        <p>AI bruges kun to steder, og begge steder står det tydeligt, at du skriver med en AI:</p>
+        <ul>
+          <li><b>Find min fremtid (AI-guiden)</b> svarer på spørgsmål om uddannelser, adgangskrav, snit og fag.</li>
+          <li><b>AI-vejlederen</b> snakker med dig om dine interesser og styrker og om resultatet af personlighedstesten, hvis du vælger det.</li>
+        </ul>
+        <p>Begge bygger på sprogmodellen Claude fra virksomheden Anthropic. AI-guiden kan slå krav og snit op på officielle danske uddannelsessider for at give et opdateret svar.</p>
+
+        <h3>Hvor bruger vi ikke AI?</h3>
+        <p>Resten af Fremtidskompasset er almindelige regler og data, som mennesker har skrevet og kan efterprøve:</p>
+        <ul>
+          <li>Personlighedstesten og dine forslag til uddannelser og job beregnes ud fra faste regler.</li>
+          <li>Teksterne om uddannelser og job er skrevet ud fra offentlige oplysninger.</li>
+          <li>Lønoversigten er tal fra Danmarks Statistik.</li>
+          <li>Jobopslag og anmeldelser bliver læst og godkendt af et menneske.</li>
+        </ul>
+
+        <h3>Hvordan er AI’en vurderet?</h3>
+        <p>Vores vurdering er, at AI-guiden og AI-vejlederen er AI-systemer, der interagerer direkte med mennesker, og som derfor er omfattet af AI-forordningens krav om gennemsigtighed (artikel 50). Det opfylder vi ved tydeligt at oplyse, at du skriver med en AI, og ved at forklare, hvordan den virker, på denne side.</p>
+        <p>AI’en træffer ingen beslutninger om dig. Den afgør ikke, om du kan komme ind på en uddannelse, den bedømmer ikke dine karakterer eller dit læringsudbytte, og den overvåger ikke prøver. Derfor er det vores vurdering, at den ikke hører under forordningens højrisikoområder for uddannelse. Det er altid dig, der bestemmer, hvad du gør med svarene.</p>
+
+        <h3>Det skal du være opmærksom på</h3>
+        <ul>
+          <li><b>AI kan tage fejl.</b> Svarene kan være forkerte eller forældede. Tjek altid krav, snit og frister hos uddannelsesstedet, før du søger.</li>
+          <li><b>Snit ændrer sig hvert år.</b> AI’en er bedt om at sige det, når den nævner et snit, og aldrig gætte på et præcist tal.</li>
+          <li><b>Store beslutninger</b> bør du tage sammen med en uddannelsesvejleder, din lærer eller din familie.</li>
+          <li><b>Skriv ikke følsomme oplysninger</b> som CPR-nummer, helbred eller fulde navne på andre i chatten.</li>
+        </ul>
+
+        <h3>Hvad sker der med det, du skriver?</h3>
+        <p>Dine beskeder sendes gennem vores server til Anthropic, så AI’en kan lave et svar. Vi gemmer ikke samtalerne. Anthropic bruger ikke beskederne til at træne sine AI-modeller og opbevarer dem kun i en kort periode til drift og for at forhindre misbrug. Lukker du siden, er samtalen væk. Læs mere under <a href="#gdpr">GDPR</a>.</p>
+
+        <h3>Grænser og sikkerhed</h3>
+        <ul>
+          <li>AI’en er sat op til kun at hjælpe med uddannelse, job og personlighed. Spørger du om noget andet, siger den venligt nej.</li>
+          <li>Den henviser til en uddannelsesvejleder, hvis du har det svært eller står over for en stor beslutning.</li>
+          <li>Vi tester løbende, hvordan AI’en svarer, og retter den, hvis den giver dårlige råd.</li>
+        </ul>
+
+        <h3>Spørgsmål eller klager</h3>
+        <p>Har du fået et svar, der var forkert, upassende eller uforståeligt, vil vi meget gerne høre om det. Skriv til <a data-legal-email href="#"></a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="gdpr" data-page="gdpr" class="legal">
+    <div class="wrap legal-wrap">
+      <header class="legal-head">
+        <p class="eyebrow">GDPR</p>
+        <h2>Privatlivspolitik</h2>
+        <p class="legal-updated">Senest opdateret 4. december 2026</p>
+        <p class="lead-sm">Her kan du læse, hvilke personoplysninger Fremtidskompasset behandler, hvorfor, hvor længe, og hvilke rettigheder du har efter databeskyttelsesforordningen (GDPR).</p>
+      </header>
+      <div class="legal-body">
+        <h3>Den dataansvarlige</h3>
+        <p class="legal-owner"><b data-legal-name>Fremtidskompasset</b><span data-legal-cvr></span><span data-legal-address></span><span>E-mail: <a data-legal-email href="#"></a></span></p>
+
+        <h3>Kort fortalt</h3>
+        <ul>
+          <li>Du kan bruge hele siden uden at oprette en konto.</li>
+          <li>Din profil, dit CV og dine favoritter bliver kun gemt i din egen browser. Vi kan ikke se dem.</li>
+          <li>Vi sælger aldrig oplysninger og bruger ingen sporing eller annoncer.</li>
+        </ul>
+
+        <h3>De oplysninger, vi behandler</h3>
+        <h4>1. Når du besøger siden</h4>
+        <p>Når du åbner siden, registrerer vores hostingudbyder GitHub din IP-adresse af sikkerhedshensyn, fx for at kunne stoppe angreb. Vi bruger ikke oplysningen til andet.<br><span class="legal-basis">Grundlag: vores legitime interesse i en sikker hjemmeside (GDPR art. 6, stk. 1, litra f).</span></p>
+
+        <h4>2. Din profil, dit CV og dine favoritter</h4>
+        <p>Det, du skriver i din profil, dit profilbillede, dit CV og dine favoritter gemmes kun i din browser på den enhed, du bruger. Det sendes ikke til os, og vi har ingen kopi. Du sletter det ved at rydde browserens data for siden.</p>
+
+        <h4>3. Når du skriver med AI-guiden eller AI-vejlederen</h4>
+        <p>Dine beskeder, og resultatet af personlighedstesten, hvis du vælger at snakke om det, sendes gennem vores server til Anthropic, som laver svaret. Vi gemmer ikke samtalerne. Anthropic bruger dem ikke til at træne AI-modeller og opbevarer dem kun kortvarigt til drift og forebyggelse af misbrug.<br><span class="legal-basis">Grundlag: at levere den tjeneste, du beder om (GDPR art. 6, stk. 1, litra b og f).</span></p>
+
+        <h4>4. Virksomhedskonti og jobopslag</h4>
+        <p>Når en virksomhed opretter sig, gemmer vi e-mail, adgangskode (krypteret, så heller ikke vi kan læse den), virksomhedens navn, CVR-nummer, by og beskrivelse samt de jobopslag, virksomheden laver. Står der en kontaktperson i et opslag, er det virksomheden, der har valgt at vise den. E-mailen til login bliver aldrig vist på siden.<br><span class="legal-basis">Grundlag: at levere tjenesten efter brugervilkårene (GDPR art. 6, stk. 1, litra b).</span><br><span class="legal-basis">Opbevaring: så længe kontoen findes. Et opslag slettes med det samme, når virksomheden sletter det. Ønsker I hele kontoen slettet, så skriv til os, så sker det inden for 30 dage.</span></p>
+        <p>Søger du et job, sker det direkte hos virksomheden, fx på e-mail. Virksomheden er selv ansvarlig for at behandle din ansøgning efter reglerne.</p>
+
+        <h4>5. Anmeldelser</h4>
+        <p>Anmeldelser er anonyme. Vi gemmer kun antal stjerner, din tekst, hvem du er (fx “Elev”) og datoen. Skriv venligst ikke navne eller andre personoplysninger i teksten. Gør du det alligevel, afviser vi anmeldelsen.<br><span class="legal-basis">Grundlag: vores legitime interesse i at vise ærlige erfaringer med siden (GDPR art. 6, stk. 1, litra f).</span></p>
+
+        <h3>Vores databehandlere</h3>
+        <p>Vi bruger disse leverandører til at drive siden. De må kun behandle oplysningerne efter vores instruks.</p>
+        <div class="legal-table-wrap">
+          <table class="legal-table">
+            <thead><tr><th scope="col">Leverandør</th><th scope="col">Hvad de gør</th><th scope="col">Hvor</th></tr></thead>
+            <tbody>
+              <tr><td data-label="Leverandør">GitHub (Microsoft)</td><td data-label="Hvad de gør">Hosting af hjemmesiden</td><td data-label="Hvor">USA</td></tr>
+              <tr><td data-label="Leverandør">Supabase</td><td data-label="Hvad de gør">Database til virksomhedskonti, jobopslag og anmeldelser</td><td data-label="Hvor">Servere i EU</td></tr>
+              <tr><td data-label="Leverandør">Expo (650 Industries)</td><td data-label="Hvad de gør">Server, der videresender AI-beskeder</td><td data-label="Hvor">USA</td></tr>
+              <tr><td data-label="Leverandør">Anthropic</td><td data-label="Hvad de gør">AI-modellen bag AI-guiden og AI-vejlederen</td><td data-label="Hvor">USA</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Når oplysninger overføres til USA, sker det på grundlag af EU-Kommissionens standardkontraktbestemmelser eller EU-US Data Privacy Framework, som indgår i leverandørernes databehandleraftaler.</p>
+
+        <h3>Dine rettigheder</h3>
+        <p>Du har ret til at:</p>
+        <ul>
+          <li>få indsigt i de oplysninger, vi har om dig,</li>
+          <li>få forkerte oplysninger rettet,</li>
+          <li>få oplysninger slettet,</li>
+          <li>få behandlingen begrænset,</li>
+          <li>få dine oplysninger udleveret i et almindeligt format (dataportabilitet), og</li>
+          <li>gøre indsigelse mod behandling, der bygger på vores legitime interesse.</li>
+        </ul>
+        <p>Skriv til <a data-legal-email href="#"></a>, så svarer vi inden for en måned. Vi træffer ingen afgørelser om dig alene ved hjælp af automatisk behandling.</p>
+
+        <h3>Børn og unge</h3>
+        <p>Fremtidskompasset er lavet til unge og kan bruges uden konto. Da profil og CV kun gemmes i din egen browser, får vi ikke oplysninger som dit navn eller din alder. Er du under 15 år, så tal gerne med en voksen, før du skriver personlige ting i AI-chatten.</p>
+
+        <h3>Klage</h3>
+        <p>Er du utilfreds med, hvordan vi behandler dine oplysninger, så kontakt os først, så finder vi en løsning. Du kan også klage til Datatilsynet, Carl Jacobsens Vej 35, 2500 Valby, telefon 33 19 32 00.</p>
+
+        <h3>Ændringer</h3>
+        <p>Vi opdaterer politikken, når vi ændrer, hvordan siden virker. Datoen øverst viser, hvornår den sidst er ændret.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="vilkaar" data-page="vilkaar" class="legal">
+    <div class="wrap legal-wrap">
+      <header class="legal-head">
+        <p class="eyebrow">Brugervilkår</p>
+        <h2>Vilkår for brug af Fremtidskompasset</h2>
+        <p class="legal-updated">Senest opdateret 4. december 2026</p>
+        <p class="lead-sm">Når du bruger Fremtidskompasset, accepterer du disse vilkår. De er skrevet, så de er til at forstå. Er der noget, du er i tvivl om, så skriv til os.</p>
+      </header>
+      <div class="legal-body">
+        <h3>1. Om tjenesten</h3>
+        <p>Fremtidskompasset er en gratis tjeneste, der hjælper unge med at finde uddannelser, job, praktik og lærepladser. Den består af hjemmesiden og appen. Tjenesten drives af <span data-legal-name>Fremtidskompasset</span><span data-legal-cvr-inline></span>.</p>
+
+        <h3>2. Hvem kan bruge tjenesten</h3>
+        <p>Alle kan bruge Fremtidskompasset uden at oprette en konto. Kun virksomheder kan oprette en konto, og den, der opretter den, skal være myndig og have lov til at handle på virksomhedens vegne.</p>
+
+        <h3>3. Oplysninger om uddannelser, job og løn</h3>
+        <p>Vi gør os umage for, at alt er korrekt og opdateret, men oplysningerne er vejledende. Adgangskrav, snit, frister og løn ændrer sig, og der kan være fejl. Tjek altid de gældende regler hos uddannelsesstedet, før du søger. Lønoversigten bygger på tal fra Danmarks Statistik og viser gennemsnit, ikke hvad du selv vil tjene.</p>
+
+        <h3>4. AI-guiden og AI-vejlederen</h3>
+        <p>Svarene laves af en AI og kan være forkerte. De er en hjælp til at tænke dig om, ikke en afgørelse. Du må ikke bruge AI’en til ulovlige formål, til at chikanere andre eller til at forsøge at få den til at omgå sine grænser. Læs mere under <a href="#ai-act">EU AI Act</a>.</p>
+
+        <h3>5. Din profil og dit CV</h3>
+        <p>Din profil og dit CV gemmes kun i din egen browser. Du har selv ansvaret for indholdet og for at have en kopi, hvis du rydder browseren eller skifter enhed.</p>
+
+        <h3>6. Virksomhedskonti og jobopslag</h3>
+        <p>Virksomheder, der slår stillinger op, skal sikre, at:</p>
+        <ul>
+          <li>stillingen er reel og ledig, og oplysningerne er korrekte,</li>
+          <li>opslaget overholder dansk lov, herunder reglerne om ligebehandling og forbud mod forskelsbehandling, fx på grund af køn, alder, etnisk oprindelse eller handicap,</li>
+          <li>unge aldrig skal betale for at søge eller blive ansat,</li>
+          <li>løn og arbejdsvilkår for unge og elever overholder gældende regler og overenskomster, og</li>
+          <li>ansøgeres personoplysninger behandles efter GDPR. Virksomheden er selv dataansvarlig for de ansøgninger, den modtager.</li>
+        </ul>
+        <p>Alle opslag bliver tjekket, før de vises. Vi kan afvise eller fjerne opslag og lukke konti, der ikke overholder vilkårene, uden varsel. Virksomheden er ansvarlig for indholdet af sine opslag og for at holde sit login hemmeligt.</p>
+
+        <h3>7. Anmeldelser</h3>
+        <p>Anmeldelser skal bygge på din egen, ærlige erfaring med Fremtidskompasset. Det er ikke tilladt at skrive anmeldelser mod betaling eller andre fordele, at skrive om andre personer eller at skrive noget krænkende. Vi godkender også kritiske anmeldelser, så længe de er ægte og saglige, og vi afviser anmeldelser, der bryder reglerne.</p>
+
+        <h3>8. Rettigheder</h3>
+        <p>Tekster, design, kode og logo på Fremtidskompasset tilhører os eller vores samarbejdspartnere og må ikke kopieres til andre formål uden tilladelse. Partnernes navne og logoer vises efter aftale med dem. Når en virksomhed slår et opslag op, giver den os lov til at vise det på hjemmesiden og i appen.</p>
+
+        <h3>9. Ansvar</h3>
+        <p>Tjenesten er gratis og leveres, som den er. Vi kan ikke garantere, at den altid virker eller er fejlfri, og vi kan ændre eller lukke funktioner. Vi er ikke ansvarlige for beslutninger, du træffer på baggrund af oplysningerne, for indholdet af virksomhedernes opslag eller for forholdet mellem en ansøger og en virksomhed. Ansvarsbegrænsningen gælder ikke, hvor dansk lov ikke tillader det, og den begrænser ikke dine rettigheder som forbruger.</p>
+
+        <h3>10. Ændringer af vilkårene</h3>
+        <p>Vi kan ændre vilkårene. Væsentlige ændringer for virksomheder med en konto giver vi besked om på e-mail. Datoen øverst viser, hvornår vilkårene sidst er ændret.</p>
+
+        <h3>11. Lovvalg og tvister</h3>
+        <p>Vilkårene følger dansk ret. Kan vi ikke blive enige, afgøres en tvist ved de danske domstole.</p>
+
+        <h3>12. Kontakt</h3>
+        <p>Skriv til <a data-legal-email href="#"></a>.</p>
+      </div>
     </div>
   </section>
 </main>
@@ -1448,14 +1708,20 @@ a.feature h3::after { content: " →"; color: var(--muted); }
       <li><a href="#privatliv">Privatliv</a></li>
     </ul>
     <p>© 2026 Fremtidskompasset</p>
+    <nav class="footer-legal" aria-label="Regler og vilkår">
+      <a href="#cookies">Cookies</a>
+      <a href="#ai-act">EU AI Act</a>
+      <a href="#gdpr">GDPR</a>
+      <a href="#vilkaar">Brugervilkår</a>
+    </nav>
   </div>
 </footer>
 
-<script src="engine.js?v=202612041343"></script>
-<script src="supabase.js?v=202612041343"></script>
-<script src="company.js?v=202612041343"></script>
-<script src="reviews.js?v=202612041343"></script>
-<script src="partners.js?v=202612041343"></script>
-<script src="site.js?v=202612041343"></script>
+<script src="engine.js?v=202612041358"></script>
+<script src="supabase.js?v=202612041358"></script>
+<script src="company.js?v=202612041358"></script>
+<script src="reviews.js?v=202612041358"></script>
+<script src="partners.js?v=202612041358"></script>
+<script src="site.js?v=202612041358"></script>
 </body>
 </html>
