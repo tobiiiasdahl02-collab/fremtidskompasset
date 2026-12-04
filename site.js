@@ -224,7 +224,7 @@
 
   // ---------------------------------------------------------------- Your data
   // Everything a visitor saves stays in their own browser. These are all the places it lives.
-  const LocalKeys = ['fk-profile', 'fk-favorites', 'fk-review-sent', 'fk-last-visit'];
+  const LocalKeys = ['fk-profile', 'fk-favorites', 'fk-review-sent', 'fk-last-visit', 'fk-consent'];
   const InactiveDays = 365;
 
   function deleteLocalData() {

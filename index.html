@@ -690,6 +690,23 @@ footer { border-top: 1px solid var(--line); padding-block: 36px; font-size: 15px
 .footer-legal { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
 .footer-legal a { padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; color: var(--muted); font-size: 14px; }
 .footer-legal a:hover, .footer-legal a[aria-current="page"] { color: var(--ink); border-color: var(--ink); }
+
+/* Cookie consent (consent.js). "Accepter" and "Afvis" look exactly the same. */
+.consent-banner {
+  position: fixed; z-index: 60; left: 16px; right: 16px; bottom: 16px; margin: 0 auto; max-width: 760px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 24px; align-items: center;
+  padding: 18px 20px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 18px 50px -16px rgba(16, 28, 46, 0.45);
+}
+.consent-banner h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 18px; }
+.consent-banner p { font-size: 14.5px; line-height: 1.5; }
+.consent-banner a { color: var(--action); }
+.consent-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.consent-actions .btn { justify-content: center; padding: 11px 22px; }
+@media (max-width: 640px) { .consent-banner { grid-template-columns: 1fr; left: 8px; right: 8px; bottom: 8px; } }
+.consent-box { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.consent-box .btn { padding: 8px 16px; font-size: 15px; }
+.footer-legal a[data-consent-open] { border-style: dashed; }
 /* Reviews */
 .hero-rating {
   display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 6px 14px 6px 10px; width: fit-content; justify-self: start; align-self: start;
@@ -1070,7 +1087,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
         <h2>Din profil</h2>
         <p>Tilføj et billede, fortæl om dine interesser og dit drømmejob, og gem dit CV. Forslagene ændrer sig med det samme, når du ændrer din profil.</p>
       </div>
-      <div class="profile-grid">
+      <div class="profile-grid" data-clarity-mask="true">
         <form class="profile-form" id="profile-form" novalidate>
           <div class="stack">
             <div class="meter" aria-hidden="true"><span id="profile-meter"></span></div>
@@ -1142,7 +1159,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
         <h2>Hvem er du, og hvad passer til dig?</h2>
         <p>Svar på 12 spørgsmål og se, hvilken persona du er, og hvilke uddannelser der passer til dig.</p>
       </div>
-      <div class="test-card" id="test-card" aria-live="polite"></div>
+      <div class="test-card" id="test-card" data-clarity-mask="true" aria-live="polite"></div>
     </div>
   </section>
 
@@ -1187,7 +1204,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
           </ol>
           <div class="partner-show partner-show-small" data-partner-show aria-label="Vores partnere" role="region"></div>
         </div>
-        <div class="company-panel" id="company-app" aria-live="polite"><p class="muted">Henter …</p></div>
+        <div class="company-panel" id="company-app" data-clarity-mask="true" aria-live="polite"><p class="muted">Henter …</p></div>
       </div>
     </div>
   </section>
@@ -1203,7 +1220,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
         <button type="button" role="tab" data-chat-tab="guide" aria-selected="true">Find min fremtid</button>
         <button type="button" role="tab" data-chat-tab="persona" aria-selected="false">AI-vejleder</button>
       </div>
-      <div class="chat" id="chat">
+      <div class="chat" id="chat" data-clarity-mask="true">
         <div class="chat-log" id="chat-log" aria-live="polite"></div>
         <form class="chat-form" id="chat-form">
           <textarea id="chat-input" rows="1" placeholder="Skriv en besked …" aria-label="Skriv en besked" maxlength="2000"></textarea>
@@ -1236,7 +1253,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
         <h2>Dine favoritter</h2>
         <p>Tryk på stjernen ved en uddannelse eller et job, så bliver den gemt her i din browser.</p>
       </div>
-      <div id="favorites"></div>
+      <div id="favorites" data-clarity-mask="true"></div>
     </div>
   </section>
 
@@ -1484,18 +1501,19 @@ a.feature h3::after { content: " →"; color: var(--muted); }
         <p class="eyebrow">Cookies</p>
         <h2>Cookies og lokal lagring</h2>
         <p class="legal-updated">Senest opdateret 4. december 2026</p>
-        <p class="lead-sm">Fremtidskompasset bruger ingen cookies til statistik, markedsføring eller sporing. Vi gemmer kun det, der skal til for, at siden virker, og det meste bliver aldrig sendt til os.</p>
+        <p class="lead-sm">Fremtidskompasset gemmer det, der skal til for, at siden virker. Statistik-cookies fra Microsoft Clarity bruger vi kun, hvis du siger ja. Vi bruger ingen cookies til markedsføring.</p>
       </header>
       <div class="legal-body">
         <h3>Hvad er cookies og lokal lagring?</h3>
         <p>En cookie er en lille tekstfil, som en hjemmeside gemmer i din browser. Lokal lagring (localStorage og IndexedDB) virker på samme måde, men data bliver i din browser og sendes ikke automatisk med til en server. Reglerne for cookies gælder for begge dele.</p>
 
         <h3>Det gemmer vi i din browser</h3>
-        <p>Alt nedenfor er nødvendigt for de funktioner, du selv vælger at bruge. Derfor kræver det ikke dit samtykke efter cookiereglerne, og derfor viser vi ikke et cookiebanner.</p>
+        <p>Alt i denne tabel er nødvendigt for de funktioner, du selv vælger at bruge. Derfor kræver det ikke dit samtykke efter cookiereglerne.</p>
         <div class="legal-table-wrap">
           <table class="legal-table">
             <thead><tr><th scope="col">Navn</th><th scope="col">Udbyder</th><th scope="col">Hvad det bruges til</th><th scope="col">Type</th><th scope="col">Hvor længe</th></tr></thead>
             <tbody>
+              <tr><td data-label="Navn"><code>fk-consent</code></td><td data-label="Udbyder">Fremtidskompasset</td><td data-label="Hvad det bruges til">Husker, om du har sagt ja eller nej til statistik-cookies.</td><td data-label="Type">Lokal lagring</td><td data-label="Hvor længe">6 måneder, så spørger vi igen</td></tr>
               <tr><td data-label="Navn"><code>fk-profile</code></td><td data-label="Udbyder">Fremtidskompasset</td><td data-label="Hvad det bruges til">Din profil: navn, alder, interesser, fag, drømmejob, profilbillede og navnet på dit CV.</td><td data-label="Type">Lokal lagring</td><td data-label="Hvor længe">Til du sletter den, højst 12 måneder efter dit sidste besøg</td></tr>
               <tr><td data-label="Navn"><code>fremtidskompasset</code></td><td data-label="Udbyder">Fremtidskompasset</td><td data-label="Hvad det bruges til">Selve CV-filen, hvis du har uploadet en.</td><td data-label="Type">IndexedDB</td><td data-label="Hvor længe">Til du fjerner den, højst 12 måneder efter dit sidste besøg</td></tr>
               <tr><td data-label="Navn"><code>fk-favorites</code></td><td data-label="Udbyder">Fremtidskompasset</td><td data-label="Hvad det bruges til">De uddannelser og job, du har gemt som favoritter.</td><td data-label="Type">Lokal lagring</td><td data-label="Hvor længe">Til du sletter dem, højst 12 måneder efter dit sidste besøg</td></tr>
@@ -1507,16 +1525,40 @@ a.feature h3::after { content: " →"; color: var(--muted); }
           </table>
         </div>
 
+        <h3>Statistik-cookies, kun hvis du siger ja</h3>
+        <p>Siger du ja i banneret, bruger vi Microsoft Clarity til at se, hvordan siden bliver brugt, fx hvor folk klikker, hvor langt de scroller, og hvor de går i stå. Det hjælper os med at gøre siden bedre. Siger du nej, bliver Clarity slet ikke indlæst, og siden virker præcis ens.</p>
+        <ul>
+          <li>Det, du skriver i felter, din profil, dit CV, AI-chatten, personlighedstesten og din konto bliver skjult i optagelserne.</li>
+          <li>Data sendes til Microsoft i USA. Se <a href="#gdpr">GDPR</a> for, hvordan det er sikret.</li>
+          <li>Dit valg gælder i 6 måneder. Så spørger vi igen.</li>
+        </ul>
+        <div class="legal-table-wrap">
+          <table class="legal-table">
+            <thead><tr><th scope="col">Navn</th><th scope="col">Udbyder</th><th scope="col">Hvad det bruges til</th><th scope="col">Type</th><th scope="col">Hvor længe</th></tr></thead>
+            <tbody>
+              <tr><td data-label="Navn"><code>_clck</code></td><td data-label="Udbyder">Microsoft Clarity</td><td data-label="Hvad det bruges til">Kender din browser igen, så besøg kan tælles som samme besøgende.</td><td data-label="Type">Statistik-cookie</td><td data-label="Hvor længe">1 år</td></tr>
+              <tr><td data-label="Navn"><code>_clsk</code></td><td data-label="Udbyder">Microsoft Clarity</td><td data-label="Hvad det bruges til">Samler sidevisninger fra ét besøg til én optagelse.</td><td data-label="Type">Statistik-cookie</td><td data-label="Hvor længe">1 dag</td></tr>
+              <tr><td data-label="Navn"><code>CLID</code></td><td data-label="Udbyder">Microsoft Clarity</td><td data-label="Hvad det bruges til">Kender din browser igen på tværs af sider, der bruger Clarity.</td><td data-label="Type">Statistik-cookie</td><td data-label="Hvor længe">1 år</td></tr>
+              <tr><td data-label="Navn"><code>MUID</code></td><td data-label="Udbyder">Microsoft</td><td data-label="Hvad det bruges til">Kender din browser igen hos Microsoft.</td><td data-label="Type">Statistik-cookie</td><td data-label="Hvor længe">1 år</td></tr>
+              <tr><td data-label="Navn"><code>ANONCHK</code>, <code>MR</code>, <code>SM</code></td><td data-label="Udbyder">Microsoft</td><td data-label="Hvad det bruges til">Teknisk styring af Microsofts cookies.</td><td data-label="Type">Statistik-cookie</td><td data-label="Hvor længe">Fra 10 minutter til 7 dage</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="consent-box">
+          <p id="consent-status" role="status"></p>
+          <button class="btn btn-ghost" type="button" data-consent-open>Skift dit valg</button>
+        </div>
+
         <h3>Det bruger vi ikke</h3>
         <ul>
-          <li>Ingen statistik- eller analyseværktøjer som fx Google Analytics.</li>
+          <li>Ingen statistik uden dit samtykke, og ingen Google Analytics.</li>
           <li>Ingen annoncer, Meta Pixel eller anden sporing på tværs af hjemmesider.</li>
           <li>AI-chatten sætter ingen cookies. Den kører gennem vores egen server.</li>
           <li>Ingen skrifttyper eller andet, der hentes fra Google. Skrifttyperne ligger på vores egen side.</li>
         </ul>
 
-        <h3>Hvis vi en dag vil bruge flere cookies</h3>
-        <p>Begynder vi at bruge cookies til fx statistik eller markedsføring, spørger vi dig først. Det sker med et banner, hvor “Accepter” og “Afvis” er lige store og lige synlige, og hvor alt andet end det nødvendige er slået fra, indtil du selv siger ja. Du kan altid trække dit samtykke tilbage, og listen ovenfor bliver opdateret med navn, udbyder, formål og varighed for hver cookie.</p>
+        <h3>Hvis vi vil bruge flere cookies</h3>
+        <p>Begynder vi at bruge andre cookies end dem ovenfor, fx til markedsføring, spørger vi dig først. Det sker i samme slags banner, hvor “Accepter” og “Afvis” er lige store og lige synlige, og hvor alt andet end det nødvendige er slået fra, indtil du selv siger ja. Du kan altid trække dit samtykke tilbage under “Cookie-indstillinger” nederst på siden.</p>
 
         <h3>Sådan sletter du data</h3>
         <p>Data fra en browser, der ikke har besøgt siden i 12 måneder, sletter siden selv. Du kan også slette alt med det samme under <a href="#mine-data">Mine data</a> på GDPR-siden, eller du kan slette alt, hvad Fremtidskompasset har gemt, ved at rydde data for siden i din browsers indstillinger, fx under “Privatliv og sikkerhed”. Din profil, dit CV og dine favoritter forsvinder så, og vi kan ikke gendanne dem, fordi vi aldrig har haft en kopi.</p>
@@ -1626,6 +1668,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
             <li>Vi spørger aldrig om dit CPR-nummer.</li>
             <li>Det, du skriver til AI’en, gemmer vi ikke.</li>
             <li>Din skole eller vejleder kan ikke se, hvad du laver her.</li>
+            <li>Vi måler kun, hvordan siden bliver brugt, hvis du siger ja til statistik-cookies.</li>
             <li>Vi sælger aldrig oplysninger om dig og har ingen reklamer.</li>
             <li>Du kan altid se, hente og slette dine data under <a href="#mine-data">Mine data</a> længere nede.</li>
           </ul>
@@ -1655,7 +1698,10 @@ a.feature h3::after { content: " →"; color: var(--muted); }
         <h4>7. Billeder af personer</h4>
         <p>Vi bruger kun billeder af personer, fx elever på sociale medier eller fra uddannelsesmesser, når personen har sagt ja. Er personen under 15 år, skal en forælder også sige ja. Samtykket kan altid trækkes tilbage, og så fjerner vi billedet.</p>
 
-        <h4>8. Nyhedsbreve</h4>
+        <h4>8. Statistik (kun med dit samtykke)</h4>
+        <p>Siger du ja til statistik-cookies, registrerer Microsoft Clarity, hvordan du bruger siden: klik, scroll, hvilke sider du ser, din type af enhed og browser og en forkortet IP-adresse. Det, du skriver, din profil, dit CV, AI-chatten, personlighedstesten og din konto bliver skjult. Vi bruger det kun til at forbedre siden, aldrig til reklamer. Microsoft opbevarer data efter sine egne regler for Clarity.<br><span class="legal-basis">Grundlag: dit samtykke (GDPR art. 6, stk. 1, litra a). Du kan trække det tilbage når som helst under “Cookie-indstillinger” nederst på siden.</span></p>
+
+        <h4>9. Nyhedsbreve</h4>
         <p>Vi sender ikke nyhedsbreve. Gør vi det en dag, sker det kun, hvis du selv har sat flueben i et særskilt felt, og du kan altid framelde dig.</p>
 
         <h3>Vores databehandlere</h3>
@@ -1667,6 +1713,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
               <tr><td data-label="Leverandør">GitHub (Microsoft)</td><td data-label="Hvad de gør">Hosting af hjemmesiden</td><td data-label="Hvor">USA</td></tr>
               <tr><td data-label="Leverandør">Supabase</td><td data-label="Hvad de gør">Database til virksomhedskonti, jobopslag og anmeldelser</td><td data-label="Hvor">Servere i EU</td></tr>
               <tr><td data-label="Leverandør">Expo (650 Industries)</td><td data-label="Hvad de gør">Server, der videresender AI-beskeder</td><td data-label="Hvor">USA</td></tr>
+              <tr><td data-label="Leverandør">Microsoft (Clarity)</td><td data-label="Hvad de gør">Statistik over, hvordan siden bruges, kun med samtykke</td><td data-label="Hvor">USA</td></tr>
               <tr><td data-label="Leverandør">Anthropic</td><td data-label="Hvad de gør">AI-modellen bag AI-guiden og AI-vejlederen</td><td data-label="Hvor">USA</td></tr>
             </tbody>
           </table>
@@ -1712,7 +1759,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
             <button class="btn btn-ghost" type="button" data-my-data="download">Hent mine data</button>
             <button class="btn btn-danger" type="button" data-my-data="delete">Slet alle mine data</button>
           </div>
-          <div class="my-data-view" id="my-data-view" hidden></div>
+          <div class="my-data-view" id="my-data-view" data-clarity-mask="true" hidden></div>
           <p class="small muted" id="my-data-status" role="status"></p>
           <p class="small muted">Har du en virksomhedskonto og vil have en kopi af eller slette kontoen, så skriv til <a data-legal-email href="#"></a>.</p>
         </div>
@@ -1818,15 +1865,17 @@ a.feature h3::after { content: " →"; color: var(--muted); }
       <a href="#ai-act">EU AI Act</a>
       <a href="#gdpr">GDPR</a>
       <a href="#vilkaar">Brugervilkår</a>
+      <a href="#cookies" data-consent-open>Cookie-indstillinger</a>
     </nav>
   </div>
 </footer>
 
-<script src="engine.js?v=202612041409"></script>
-<script src="supabase.js?v=202612041409"></script>
-<script src="company.js?v=202612041409"></script>
-<script src="reviews.js?v=202612041409"></script>
-<script src="partners.js?v=202612041409"></script>
-<script src="site.js?v=202612041409"></script>
+<script src="consent.js?v=202612041446"></script>
+<script src="engine.js?v=202612041446"></script>
+<script src="supabase.js?v=202612041446"></script>
+<script src="company.js?v=202612041446"></script>
+<script src="reviews.js?v=202612041446"></script>
+<script src="partners.js?v=202612041446"></script>
+<script src="site.js?v=202612041446"></script>
 </body>
 </html>
