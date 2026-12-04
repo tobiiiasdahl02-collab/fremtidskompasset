@@ -212,7 +212,8 @@
         </div>
         ${field('c-email', 'E-mail', '<input id="c-email" name="email" type="email" autocomplete="email" required>', 'Bruges til at logge ind. Den bliver ikke vist på siden.')}
         ${field('c-password', 'Adgangskode', '<input id="c-password" name="password" type="password" autocomplete="new-password" minlength="8" required>', 'Mindst 8 tegn')}
-        <label class="check"><input type="checkbox" name="terms" required> Vi slår kun rigtige stillinger op, accepterer <a href="#vilkaar">brugervilkårene</a> og er indforstået med, at opslag bliver tjekket, før de vises.</label>
+        <label class="check"><input type="checkbox" name="terms" required> Jeg har læst og accepterer <a href="#vilkaar">brugervilkårene</a> og <a href="#gdpr">privatlivspolitikken</a>.</label>
+        <label class="check"><input type="checkbox" name="real" required> Vi slår kun rigtige, ledige stillinger op og ved, at alle opslag bliver tjekket, før de vises.</label>
         <button class="btn btn-primary" type="submit">Opret virksomhed</button></form>`;
     }
     return `${tabs}<form class="company-form" data-company-form="login" novalidate>${notice('login')}
@@ -335,7 +336,8 @@
       if (d.city.trim().length < 2) return 'Skriv, hvilken by I ligger i.';
       if (!isEmail(d.email)) return 'Skriv en gyldig e-mail.';
       if (d.password.length < 8) return 'Adgangskoden skal være på mindst 8 tegn.';
-      if (!d.terms) return 'Sæt flueben for at bekræfte, at I kun slår rigtige stillinger op.';
+      if (!d.terms) return 'Sæt flueben for at acceptere brugervilkårene.';
+      if (!d.real) return 'Sæt flueben for at bekræfte, at I kun slår rigtige stillinger op.';
       return '';
     },
     post(d) {

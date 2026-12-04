@@ -222,6 +222,23 @@
     },
   };
 
+  // ---------------------------------------------------------------- Your data
+  // Everything a visitor saves stays in their own browser. These are all the places it lives.
+  const LocalKeys = ['fk-profile', 'fk-favorites', 'fk-review-sent', 'fk-last-visit'];
+  const InactiveDays = 365;
+
+  function deleteLocalData() {
+    LocalKeys.forEach((key) => { try { localStorage.removeItem(key); } catch { /* Not available. */ } });
+    try { indexedDB.deleteDatabase('fremtidskompasset'); } catch { /* Not available. */ }
+  }
+
+  // Our deletion policy: data from a browser that hasn't visited for 12 months is deleted.
+  (() => {
+    const last = Number(store.get('fk-last-visit', 0));
+    if (last && Date.now() - last > InactiveDays * 24 * 60 * 60 * 1000) deleteLocalData();
+    store.set('fk-last-visit', Date.now());
+  })();
+
   // ---------------------------------------------------------------- Favourites
   const StarIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
   let favorites = store.get('fk-favorites', []);
@@ -926,7 +943,7 @@
     guide: {
       endpoint: '/api/guide',
       accent: '#61708A',
-      greeting: () => 'Hej! Jeg er din guide til uddannelser. Spørg mig om, hvad en uddannelse kræver af fag og snit, hvilken linje du skal vælge, eller hvilke fag du mangler. Fortæl mig gerne, hvad du går på nu, og hvilke fag du har.',
+      greeting: () => 'Hej! Jeg er Fremtidskompassets AI-assistent. Jeg er en AI, ikke et menneske, så tjek altid vigtige ting hos uddannelsesstedet. Spørg mig om, hvad en uddannelse kræver af fag og snit, hvilken linje du skal vælge, eller hvilke fag du mangler. Fortæl mig gerne, hvad du går på nu, og hvilke fag du har.',
       suggestions: ['Hvad kræver det at blive læge?', 'Hvilken studieretning skal jeg vælge for at blive ingeniør?', 'Hvilke fag mangler jeg til psykologi?', 'Hvad er forskellen på kvote 1 og kvote 2?'],
       messages: [],
       context: null,
@@ -935,8 +952,8 @@
       endpoint: '/api/persona',
       accent: '#B44E6B',
       greeting: (chat) => (chat.context
-        ? 'Hej! Jeg har set resultatet af din personlighedstest. Lad os undersøge det sammen. Hvad tænker du om din persona, passer den på dig?'
-        : 'Hej! Jeg er din AI-vejleder. Fortæl mig lidt om dig selv, fx hvad du kan lide at lave, eller hvad du er god til, så finder vi ud af, hvad der kunne passe til dig.'),
+        ? 'Hej! Jeg er Fremtidskompassets AI-vejleder, en AI og ikke et menneske. Jeg har set resultatet af din personlighedstest. Lad os undersøge det sammen. Hvad tænker du om din persona, passer den på dig?'
+        : 'Hej! Jeg er Fremtidskompassets AI-vejleder, en AI og ikke et menneske. Fortæl mig lidt om dig selv, fx hvad du kan lide at lave, eller hvad du er god til, så finder vi ud af, hvad der kunne passe til dig.'),
       suggestions: ['Hvem er jeg egentlig?', 'Hvilken uddannelse passer til mig?', 'Jeg kan godt lide at arbejde med hænderne', 'Jeg ved slet ikke, hvad jeg vil'],
       messages: [],
       context: null,
@@ -1145,6 +1162,80 @@
       return;
     }
     status.textContent = 'Formularen er ikke koblet til en indbakke endnu, så beskeden blev ikke sendt.';
+  });
+
+  // ---------------------------------------------------------------- My data (on the GDPR page)
+  function readCvFile() {
+    return new Promise((resolve) => {
+      try {
+        const request = indexedDB.open('fremtidskompasset', 1);
+        request.onupgradeneeded = () => request.result.createObjectStore('files');
+        request.onerror = () => resolve(null);
+        request.onsuccess = () => {
+          try {
+            const get = request.result.transaction('files').objectStore('files').get('cv');
+            get.onsuccess = () => resolve(get.result || null);
+            get.onerror = () => resolve(null);
+          } catch { resolve(null); }
+        };
+      } catch { resolve(null); }
+    });
+  }
+
+  function myData() {
+    return {
+      forklaring: 'Alt, Fremtidskompasset har gemt om dig i denne browser. Vi har ingen kopi.',
+      hentet: new Date().toISOString(),
+      profil: store.get('fk-profile', null),
+      favoritter: store.get('fk-favorites', []),
+      senesteBesoeg: new Date(Number(store.get('fk-last-visit', Date.now()))).toISOString(),
+      anmeldelseSendt: Boolean(store.get('fk-review-sent', null)),
+    };
+  }
+
+  function renderMyData() {
+    const out = $('my-data-view');
+    if (!out) return;
+    const data = myData();
+    const p = data.profil || {};
+    const filled = ['name', 'age', 'status', 'region', 'dreamJob', 'about'].filter((k) => p[k]).length + (p.interests?.length ? 1 : 0) + (p.favoriteSubjects?.length ? 1 : 0);
+    out.innerHTML = `<ul>
+      <li><b>Profil:</b> ${data.profil ? `${filled} felter udfyldt${p.photo ? ', med profilbillede' : ''}` : 'ingen'}</li>
+      <li><b>CV:</b> ${p.cv ? esc(p.cv.name) : 'intet'}</li>
+      <li><b>Favoritter:</b> ${data.favoritter.length}</li>
+      <li><b>Anmeldelse sendt fra denne browser:</b> ${data.anmeldelseSendt ? 'ja (selve anmeldelsen er anonym)' : 'nej'}</li>
+    </ul>`;
+    out.hidden = false;
+  }
+
+  function downloadFile(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  document.addEventListener('click', async (event) => {
+    const action = event.target.closest('[data-my-data]')?.dataset.myData;
+    if (!action) return;
+    const status = $('my-data-status');
+    if (action === 'view') renderMyData();
+    if (action === 'download') {
+      downloadFile(new Blob([JSON.stringify(myData(), null, 2)], { type: 'application/json' }), 'mine-data-fremtidskompasset.json');
+      const cv = await readCvFile();
+      if (cv) downloadFile(cv, cv.name || 'cv');
+      status.textContent = cv ? 'Dine data og dit CV er hentet.' : 'Dine data er hentet.';
+    }
+    if (action === 'delete') {
+      if (!confirm('Vil du slette din profil, dit CV og dine favoritter fra denne browser? Det kan ikke fortrydes.')) return;
+      deleteLocalData();
+      status.textContent = 'Alt er slettet. Siden genindlæses …';
+      setTimeout(() => location.reload(), 900);
+    }
   });
 
   // ---------------------------------------------------------------- Start

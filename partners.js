@@ -4,6 +4,8 @@
 (() => {
   'use strict';
 
+  // Set ai: true on a picture that is made or changed with AI, so it is labelled "Lavet med AI"
+  // as the EU AI Act requires for AI-made pictures of real people, places or things.
   const Partners = [
     { src: 'partners/osterbro-skole.jpg', width: 934, height: 1100, alt: 'Vores første B2G-samarbejde: Østerbro Skole bliver den første folkeskole, der bruger Fremtidskompasset i uddannelsesvejledningen.' },
     { src: 'partners/holm-og-son-forste-partner.jpg', width: 627, height: 1100, alt: 'Vores første B2B-partner: Tømrerfirmaet Holm & Søn er den første virksomhed på Fremtidskompasset.' },
@@ -23,6 +25,7 @@
   function build(show) {
     show.innerHTML = `
       <div class="partner-frame">
+        <span class="ai-label" hidden>Lavet med AI</span>
         ${Partners.map((p, i) => `<img src="${p.src}" width="${p.width}" height="${p.height}" alt="${p.alt.replace(/"/g, '&quot;')}" loading="${i === 0 ? 'eager' : 'lazy'}" decoding="async"${i === 0 ? '' : ' aria-hidden="true"'} class="${i === 0 ? 'is-shown' : ''}">`).join('')}
       </div>
       <div class="partner-dots" role="group" aria-label="Vælg partner">
@@ -44,6 +47,7 @@
         }
       });
       el.querySelectorAll('[data-partner]').forEach((dot, i) => dot.setAttribute('aria-pressed', String(i === index)));
+      el.querySelector('.ai-label').hidden = !Partners[index].ai;
     });
   }
 
@@ -57,6 +61,7 @@
 
   shows.forEach((el) => {
     build(el);
+    el.querySelector('.ai-label').hidden = !Partners[0].ai;
     el.addEventListener('click', (event) => {
       const dot = event.target.closest('[data-partner]');
       if (!dot) return;
