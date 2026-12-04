@@ -763,7 +763,7 @@
   }
 
   // ---------------------------------------------------------------- Jobs
-  const jobsState = { tab: 'jobs', query: '' };
+  const jobsState = { tab: 'jobs', query: '', salarySort: 'high' };
 
   function genericSearch(items, query, fields) {
     const w = words(query);
@@ -802,6 +802,12 @@
       window.FKCompany.renderVacancies($('job-list'), jobsState.query, $('jobs-count'));
       return;
     }
+    if (jobsState.tab === 'salaries') {
+      input.placeholder = 'Søg efter job, fx elektriker';
+      input.setAttribute('aria-label', 'Søg i lønoversigten');
+      renderSalaries();
+      return;
+    }
     input.placeholder = isJobs ? 'Søg efter job, fx kok eller læge' : 'Søg efter fag, fx tømrer';
     input.setAttribute('aria-label', isJobs ? 'Søg efter job' : 'Søg efter praktik og lærepladser');
 
@@ -817,6 +823,63 @@
       ? `<div class="empty" style="grid-column:1/-1"><b>Ingen resultater for “${esc(jobsState.query.trim())}”</b><p class="muted">Prøv et andet ord, eller ryd søgningen for at se det hele.</p></div>`
       : list.join('');
   }
+
+  // ---------------------------------------------------------------- Salaries
+  // Average monthly salary per job from Danmarks Statistik (src/constants/salaries.ts, made by
+  // scripts/fetch-salaries.ts). Nothing here is estimated: every figure is the published one.
+  const kr = (amount) => `${amount.toLocaleString('da-DK')} kr.`;
+
+  function renderSalaries() {
+    const source = F.SalarySource;
+    const rows = F.Salaries.map((s) => ({ ...s, job: F.getJob(s.jobId) })).filter((s) => s.job);
+    const max = Math.max(...rows.map((s) => s.monthly));
+    const w = words(jobsState.query);
+    let items = w.length === 0
+      ? rows
+      : rows
+        .map((s) => ({ s, score: F.score(w, s.job.name, [s.job.category, s.occupation]) }))
+        .filter((r) => r.score > 0)
+        .map((r) => r.s);
+    items = [...items].sort((a, b) => (jobsState.salarySort === 'high' ? b.monthly - a.monthly : a.job.name.localeCompare(b.job.name, 'da')));
+
+    $('jobs-count').textContent = w.length > 0 && items.length > 0 ? (items.length === 1 ? '1 resultat' : `${items.length} resultater`) : '';
+    const avgLeft = (source.allEmployeesMonthly / max) * 100;
+    const tools = `<div class="salary-tools">
+      <div class="salary-sort" role="group" aria-label="Sortér">
+        <button type="button" data-salary-sort="high" aria-pressed="${jobsState.salarySort === 'high'}">Højeste løn først</button>
+        <button type="button" data-salary-sort="name" aria-pressed="${jobsState.salarySort === 'name'}">A–Å</button>
+      </div>
+      <span class="salary-legend"><i aria-hidden="true"></i>Gennemsnit for alle lønmodtagere: ${kr(source.allEmployeesMonthly)}</span>
+    </div>`;
+    const list = items.length === 0
+      ? `<div class="empty" style="grid-column:1/-1"><b>Ingen job fundet for “${esc(jobsState.query.trim())}”</b><p class="muted">Prøv et andet ord, eller ryd søgningen for at se dem alle.</p></div>`
+      : `<div class="salary-list" role="list">${items.map((s) => `
+        <div class="salary-row" role="listitem">
+          <div class="salary-name"><b>${esc(s.job.name)}</b><span>${esc(s.job.category)}</span></div>
+          <div class="salary-bar" aria-hidden="true"><span style="width:${(s.monthly / max) * 100}%"></span><i style="left:${avgLeft}%"></i></div>
+          <div class="salary-value">${kr(s.monthly)}<small>om måneden</small></div>
+          <p class="salary-meta">Tal for: ${esc(s.occupation)} (DISCO ${esc(s.occupationCode)}) · ${s.employees.toLocaleString('da-DK')} fuldtidsansatte</p>
+        </div>`).join('')}</div>`;
+    const published = new Date(`${source.published}T12:00:00`).toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' });
+    const note = `<div class="salary-note">
+      <h4>Sådan er tallene lavet</h4>
+      <ul>
+        <li>Tallene er den gennemsnitlige månedsløn <b>før skat</b> for en fuldtidsansat (37 timer om ugen) i ${source.year}. Den indeholder pension, både din egen og arbejdsgiverens, og tillæg og personalegoder, men ikke overtid. Danmarks Statistik kalder det “${esc(source.measure.toLowerCase())}”.</li>
+        <li>Det er et gennemsnit for alle i faget, både nyuddannede og dem med mange års erfaring. Som nyuddannet tjener man typisk mindre end gennemsnittet.</li>
+        <li>Hvert job er koblet til en betegnelse i Danmarks Statistiks fagklassifikation (DISCO-08). Den står under hvert job, så du kan se, præcis hvad tallet dækker. For nogle job dækker betegnelsen lidt bredere end selve jobbet.</li>
+        <li>Tallene gælder både offentligt og privat ansatte, mænd og kvinder, men ikke unge under 18 år og elever eller lærlinge.</li>
+        <li><b>Kilde:</b> ${esc(source.publisher)}, Statistikbanken, tabel ${esc(source.table)}: “${esc(source.tableName)}”, ${source.year}. Offentliggjort ${published}.</li>
+      </ul>
+    </div>`;
+    $('job-list').innerHTML = tools + list + note;
+  }
+
+  $('job-list').addEventListener('click', (event) => {
+    const sort = event.target.closest('[data-salary-sort]');
+    if (!sort) return;
+    jobsState.salarySort = sort.dataset.salarySort;
+    renderSalaries();
+  });
 
   $('jobs-switch').addEventListener('click', (event) => {
     const button = event.target.closest('[data-jobs-tab]');
