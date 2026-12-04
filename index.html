@@ -621,6 +621,30 @@ footer { border-top: 1px solid var(--line); padding-block: 36px; font-size: 15px
 .cv-error { color: #b3261e; font-size: 15px; }
 #forslag { scroll-margin-top: 100px; }
 
+
+/* Partners: one picture at a time, changing every minute. The frame has a fixed size, so the
+   pictures never push or cover the text around them. */
+.partner-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 48px; align-items: center; }
+@media (max-width: 860px) { .partner-grid { grid-template-columns: 1fr; gap: 28px; } }
+.partner-text { margin-bottom: 0; }
+.partner-text .btn { margin-top: 18px; justify-self: start; width: fit-content; }
+.partner-show { display: grid; gap: 12px; justify-items: center; width: 100%; }
+.partner-frame {
+  position: relative; width: 100%; max-width: 380px; aspect-ratio: 3 / 4; max-height: 70vh;
+  border-radius: var(--radius); background: var(--paper); border: 1px solid var(--line); overflow: hidden;
+}
+.partner-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 0.8s ease; }
+.partner-frame img.is-shown { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .partner-frame img { transition: none; } }
+.partner-dots { display: flex; gap: 4px; }
+.partner-dots button { width: 28px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.partner-dots button::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--line); transition: background 0.2s; }
+.partner-dots button[aria-pressed="true"]::before { background: var(--ink); }
+.partner-dots button:hover::before { background: var(--muted); }
+.partner-show-small .partner-frame { max-width: 300px; }
+@media (max-width: 860px) { .partner-frame { max-width: 320px; } }
+.company-side { display: grid; gap: 32px; align-content: start; }
+@media (max-width: 900px) { .company-side .partner-show-small { display: none; } }
 /* Reviews */
 .hero-rating {
   display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 6px 14px 6px 10px; width: fit-content; justify-self: start; align-self: start;
@@ -908,6 +932,7 @@ a.feature h3::after { content: " →"; color: var(--muted); }
           <li><a href="#saadan"><b>Sådan virker det</b><small>Fra “ved ikke” til en plan</small></a></li>
           <li><a href="#skoler"><b>For skoler og vejledere</b><small>Brug det i vejledningen</small></a></li>
           <li><a href="#spoergsmaal"><b>Spørgsmål og svar</b><small>Det bliver vi tit spurgt om</small></a></li>
+          <li><a href="#partnere"><b>Partnere</b><small>Skoler og virksomheder, vi samarbejder med</small></a></li>
           <li><a href="#anmeldelser"><b>Anmeldelser</b><small>Det siger brugerne</small></a></li>
           <li><a href="#hent"><b>Appen er på vej</b><small>Til iPhone og Android</small></a></li>
           <li><a href="#kontakt"><b>Kontakt</b><small>Skriv til os</small></a></li>
@@ -1108,12 +1133,15 @@ a.feature h3::after { content: " →"; color: var(--muted); }
         <p>Opret jeres virksomhed gratis, og slå ledige stillinger, lærepladser og praktikpladser op. Unge finder dem under Jobs, lige der hvor de undersøger, hvad de vil være.</p>
       </div>
       <div class="company-grid">
-        <ol class="company-steps">
-          <li><b>Opret jeres virksomhed</b><span>Med navn, CVR-nummer og en e-mail, I logger ind med.</span></li>
-          <li><b>Slå en stilling op</b><span>Fuldtid, deltid, studiejob, fritidsjob, læreplads eller praktik. Skriv, hvordan man søger.</span></li>
-          <li><b>Vi tjekker opslaget</b><span>Alle opslag bliver godkendt, før de bliver vist, så siden kun har rigtige stillinger.</span></li>
-          <li><b>Unge søger direkte hos jer</b><span>Opslaget vises under Ledige stillinger og forsvinder selv efter ansøgningsfristen.</span></li>
-        </ol>
+        <div class="company-side">
+          <ol class="company-steps">
+            <li><b>Opret jeres virksomhed</b><span>Med navn, CVR-nummer og en e-mail, I logger ind med.</span></li>
+            <li><b>Slå en stilling op</b><span>Fuldtid, deltid, studiejob, fritidsjob, læreplads eller praktik. Skriv, hvordan man søger.</span></li>
+            <li><b>Vi tjekker opslaget</b><span>Alle opslag bliver godkendt, før de bliver vist, så siden kun har rigtige stillinger.</span></li>
+            <li><b>Unge søger direkte hos jer</b><span>Opslaget vises under Ledige stillinger og forsvinder selv efter ansøgningsfristen.</span></li>
+          </ol>
+          <div class="partner-show partner-show-small" data-partner-show aria-label="Vores partnere" role="region"></div>
+        </div>
         <div class="company-panel" id="company-app" aria-live="polite"><p class="muted">Henter …</p></div>
       </div>
     </div>
@@ -1270,6 +1298,19 @@ a.feature h3::after { content: " →"; color: var(--muted); }
     </div>
   </section>
 
+  <section id="partnere" data-page="forside" class="how">
+    <div class="wrap partner-grid">
+      <div class="section-head partner-text">
+        <p class="eyebrow">Partnere</p>
+        <h2>Dem samarbejder vi med</h2>
+        <p>Skoler og virksomheder bruger Fremtidskompasset til at hjælpe unge videre, med vejledning, lærepladser, praktik og job.</p>
+        <p class="small muted">Billedet skifter hvert minut. Tryk på prikkerne for at se dem alle.</p>
+        <a class="btn btn-ghost" href="#virksomhed" data-company-open="signup">Bliv partner</a>
+      </div>
+      <div class="partner-show" data-partner-show aria-label="Vores partnere" role="region"></div>
+    </div>
+  </section>
+
   <section id="skoler" data-page="forside" class="schools">
     <div class="wrap schools-grid">
       <div class="section-head" style="margin-bottom:0">
@@ -1410,10 +1451,11 @@ a.feature h3::after { content: " →"; color: var(--muted); }
   </div>
 </footer>
 
-<script src="engine.js?v=202612041319"></script>
-<script src="supabase.js?v=202612041319"></script>
-<script src="company.js?v=202612041319"></script>
-<script src="reviews.js?v=202612041319"></script>
-<script src="site.js?v=202612041319"></script>
+<script src="engine.js?v=202612041343"></script>
+<script src="supabase.js?v=202612041343"></script>
+<script src="company.js?v=202612041343"></script>
+<script src="reviews.js?v=202612041343"></script>
+<script src="partners.js?v=202612041343"></script>
+<script src="site.js?v=202612041343"></script>
 </body>
 </html>
