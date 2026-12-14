@@ -115,6 +115,7 @@
       <form class="company-form" data-account-form="${signup ? 'signup' : 'login'}" novalidate>
         <div class="field"><label for="a-email">E-mail</label><input id="a-email" name="email" type="email" autocomplete="email"></div>
         <div class="field"><label for="a-password">Adgangskode</label><input id="a-password" name="password" type="password" autocomplete="${signup ? 'new-password' : 'current-password'}">${signup ? '<span class="small muted">Mindst 8 tegn</span>' : ''}</div>
+        ${signup ? '<div class="field"><label for="a-code">Kode fra din skole <span class="muted">(valgfri)</span></label><input id="a-code" name="code" placeholder="Fx OSTERBRO-7K2Q" autocomplete="off" autocapitalize="characters"><span class="small muted">Med koden får du fuld adgang med det samme, uden at bekræfte din e-mail.</span></div>' : ''}
         ${signup ? '<label class="check"><input type="checkbox" name="terms"> <span>Jeg har læst og accepterer <a href="#vilkaar">brugervilkårene</a> og <a href="#gdpr">privatlivspolitikken</a>.</span></label>' : ''}
         <div class="form-notice">${notice()}</div>
         <button class="btn btn-primary" type="submit">${signup ? 'Opret bruger' : 'Log ind'}</button>
@@ -198,7 +199,7 @@
     if (/rate limit|too many/i.test(text)) return 'Der er prøvet for mange gange. Vent et par minutter, og prøv igen.';
     if (/failed to fetch|network/i.test(text)) return 'Der er ingen forbindelse. Tjek dit internet, og prøv igen.';
     // Our own messages from the database are already in Danish.
-    if (/[æøå]|Koden|kode|Opsig|logget ind/i.test(text) && text.length < 160) return text;
+    if (/[æøå]|Koden|kode|Opsig|logget ind|allerede|gyldig/i.test(text) && text.length < 160) return text;
     return 'Noget gik galt. Prøv igen om lidt.';
   }
 
@@ -226,12 +227,22 @@
         if (!isEmail(email)) throw new Error('Skriv en gyldig e-mail.');
         if (password.length < 8) throw new Error('Adgangskoden skal være på mindst 8 tegn.');
         if (!get('terms').checked) throw new Error('Sæt flueben for at acceptere brugervilkårene.');
-        const { data, error } = await db.auth.signUp({ email, password, options: { emailRedirectTo: returnUrl(), data: { account_type: 'member' } } });
-        if (error) throw error;
-        if (data.user?.identities?.length === 0) throw new Error('already registered');
-        if (!data.session) {
-          state.view = 'checkEmail';
-          render();
+        const code = get('code').value.trim();
+        if (code) {
+          // With the school's code the account is ready at once, so log straight in.
+          const { data: school, error: codeError } = await db.rpc('signup_with_license', { signup_email: email, signup_password: password, license_code: code });
+          if (codeError) throw codeError;
+          const { error: loginError } = await db.auth.signInWithPassword({ email, password });
+          if (loginError) throw loginError;
+          say('ok', `Velkommen! Du har nu fuld adgang gennem ${school}.`);
+        } else {
+          const { data, error } = await db.auth.signUp({ email, password, options: { emailRedirectTo: returnUrl(), data: { account_type: 'member' } } });
+          if (error) throw error;
+          if (data.user?.identities?.length === 0) throw new Error('already registered');
+          if (!data.session) {
+            state.view = 'checkEmail';
+            render();
+          }
         }
       }
       if (kind === 'login') {
